@@ -67,6 +67,7 @@ fixtures = {
         }
     }''',
     'dev.pixelmotion.a11.motion.Motion': '''class Motion {
+        static final boolean TRACE=false;
         static boolean onUiThread(){return true;} static void log(String s){}
         static Class<?> load(String name,ClassLoader loader)throws ClassNotFoundException{return loader.loadClass(name);}
         static java.lang.reflect.Field field(Class<?> c,String name)throws NoSuchFieldException{

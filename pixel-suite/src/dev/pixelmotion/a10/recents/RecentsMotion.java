@@ -16,6 +16,7 @@ import java.util.WeakHashMap;
 
 /** Independent A10 overview shelf; the desktop animation module owns home animations. */
 public final class RecentsMotion implements IXposedHookLoadPackage {
+    static final boolean TRACE = false;
     private static final String LAUNCHER = "com.google.android.apps.nexuslauncher";
     private static final WeakHashMap<Object, Session> SESSIONS = new WeakHashMap<>();
     private static boolean installed;
@@ -85,7 +86,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
                     if (p.args.length > 1 && p.args[1] instanceof View
                             && RecentsDockHost.isDockView((View) p.args[1])) {
                         p.setResult(null);
-                        log("dock launch uses icon transition path");
+                        if (RecentsMotion.TRACE) log("dock launch uses icon transition path");
                     }
                 }
             });
@@ -257,7 +258,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
                             Object currentState = Reflect.get(
                                     Reflect.call(p.thisObject, "getStateManager"), "mState");
                             if (currentState != p.args[0]) {
-                                log("Ignore stale state completion: " + p.args[0]
+                                if (RecentsMotion.TRACE) log("Ignore stale state completion: " + p.args[0]
                                         + ", current=" + currentState);
                                 return;
                             }
@@ -275,7 +276,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
                             OverviewDock.onOverview((View) panel, overview);
                             if (FeatureConfig.enabled(FeatureConfig.RECENTS_SHELF, true))
                                 TaskShelf.onOverview((View) panel, overview);
-                            log("State settled: " + p.thisObject.getClass().getSimpleName()
+                            if (RecentsMotion.TRACE) log("State settled: " + p.thisObject.getClass().getSimpleName()
                                     + ", state=" + p.args[0] + ", overview=" + overview);
                         } catch (Throwable error) { log("State settle skipped: " + error); }
                     }
@@ -302,7 +303,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
             if ((Boolean) Reflect.get(handler, "mIsLikelyToStartNewTask")) handBack = true;
             if (!session.logged) {
                 session.logged = true;
-                log("Gesture attached: handler=" + handler.getClass().getName()
+                if (RecentsMotion.TRACE) log("Gesture attached: handler=" + handler.getClass().getName()
                         + ", panel=" + recents.getClass().getName() + ", container="
                         + Reflect.get(handler, "mContainer") + ", root=" + recents.getRootView().getClass().getName());
             }
@@ -313,7 +314,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
             if (bucket != session.bucket || !target.equals(session.target)) {
                 session.bucket = bucket;
                 session.target = target;
-                log("Gesture progress=" + shift + ", target=" + target + ", handedBack=" + handBack);
+                if (RecentsMotion.TRACE) log("Gesture progress=" + shift + ", target=" + target + ", handedBack=" + handBack);
             }
         } catch (Throwable error) {
             session.failed = true;

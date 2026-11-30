@@ -134,7 +134,7 @@ final class PageRecoil {
                 PageScroller scroller = getScroller(scrollerField, p.thisObject);
                 if (scroller != null && scroller.isFinished() && !snap.logged) {
                     snap.logged = true;
-                    Motion.log("v8 page " + (snap.source + 1) + " -> " + (snap.target + 1)
+                    if (Motion.TRACE) Motion.log("v8 page " + (snap.source + 1) + " -> " + (snap.target + 1)
                             + ", peak=" + snap.max + "px, final=" + (scroll - snap.end)
                             + "px, edge=" + snap.edge + ", distance=" + Math.abs(snap.delta)
                             + "px, release=" + Math.round(snap.release) + "px/s, arrive="

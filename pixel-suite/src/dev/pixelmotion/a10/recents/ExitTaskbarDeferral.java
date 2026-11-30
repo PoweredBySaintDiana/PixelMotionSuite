@@ -2,9 +2,12 @@ package dev.pixelmotion.a10.recents;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Choreographer;
+import android.view.View;
+import android.view.ViewTreeObserver;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import java.lang.reflect.Method;
@@ -23,11 +26,27 @@ final class ExitTaskbarDeferral {
     private static final Map<Object, Boolean> CONFIG_HOLDS = new IdentityHashMap<>();
     private static Method recreate;
     private static boolean scheduled, replaying;
+    private static VisibleWork visibility;
+    private static ViewTreeObserver observedTree;
+    private static final ViewTreeObserver.OnWindowVisibilityChangeListener WINDOW_VISIBILITY =
+            new ViewTreeObserver.OnWindowVisibilityChangeListener() {
+                @Override public void onWindowVisibilityChanged(int value) { scheduleDrain(); }
+            };
 
     static void install(ClassLoader loader) throws Throwable {
         Class<?> manager = Class.forName("com.android.launcher3.taskbar.TaskbarManagerImpl", false, loader);
         Class<?> resource = Class.forName("com.android.launcher3.taskbar.PerDisplayTaskbarResource", false, loader);
         recreate = Reflect.method(manager, "recreateTaskbarForDisplay", resource, int.class, String.class);
+        // Resume queued work on real endpoints, including while its window is hidden.
+        XC_MethodHook endpoint = new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (Looper.myLooper() == Looper.getMainLooper()) scheduleDrain();
+            }
+        };
+        XposedBridge.hookMethod(Reflect.method(Class.forName("com.android.launcher3.statemanager.StateManager", false, loader),
+                "onStateTransitionEnd", Class.forName("com.android.launcher3.statemanager.BaseState", false, loader)), endpoint);
+        XposedBridge.hookMethod(Reflect.method(Class.forName("com.android.quickstep.views.RecentsView", false, loader),
+                "onGestureAnimationEnd"), endpoint);
         XposedBridge.hookMethod(recreate, new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) {
                 if (replaying || Looper.myLooper() != Looper.getMainLooper()) return;
@@ -42,6 +61,7 @@ final class ExitTaskbarDeferral {
                             || Reflect.get(resource, "taskbar") == null) {
                         // A real lifecycle/settings change supersedes a queued rotation.
                         PENDING.remove(resource);
+                        if (PENDING.isEmpty() && AFTER_HOME.isEmpty()) stopWatching();
                         return;
                     }
                     if (CLOCKS.isEmpty() && CONFIG_HOLDS.isEmpty() && !PENDING.containsKey(resource)) return;
@@ -90,7 +110,10 @@ final class ExitTaskbarDeferral {
         scheduleDrain();
     }
 
-    static void cancelAfterHomeFrame(Object key) { AFTER_HOME.remove(key); }
+    static void cancelAfterHomeFrame(Object key) {
+        AFTER_HOME.remove(key);
+        if (PENDING.isEmpty() && AFTER_HOME.isEmpty()) stopWatching();
+    }
 
     static void holdConfiguration(Object key) { CONFIG_HOLDS.put(key, Boolean.TRUE); }
     static void releaseConfiguration(Object key) {
@@ -99,7 +122,8 @@ final class ExitTaskbarDeferral {
     }
 
     private static void scheduleDrain() {
-        if (scheduled || !CLOCKS.isEmpty() || (PENDING.isEmpty() && AFTER_HOME.isEmpty())) return;
+        if (PENDING.isEmpty() && AFTER_HOME.isEmpty()) { stopWatching(); return; }
+        if (scheduled || !CLOCKS.isEmpty()) return;
         scheduled = true;
         // Let the native endpoint's final frame reach traversal before doing
         // inflation. This follows actual completion, including animation scale.
@@ -114,6 +138,7 @@ final class ExitTaskbarDeferral {
 
     private static void drain() {
         scheduled = false;
+        if (PENDING.isEmpty() && AFTER_HOME.isEmpty()) { stopWatching(); return; }
         if (!CLOCKS.isEmpty()) return;
         // Cancelling HOME can hand ownership straight to a new overview drag.
         // Its new native motion must finish before any queued inflation runs.
@@ -124,7 +149,11 @@ final class ExitTaskbarDeferral {
                 Object overview = Reflect.call(launcher, "getOverviewPanel");
                 if (Boolean.TRUE.equals(Reflect.call(manager, "isInTransition"))
                         || Boolean.TRUE.equals(Reflect.call(overview, "isGestureActive"))) {
-                    scheduleDrain();
+                    View view = (View) Reflect.call(launcher, "getDragLayer");
+                    watch((Context) launcher, view);
+                    // Keep the original frame ordering while visible. A hidden
+                    // stale gesture waits for an endpoint/window/screen event.
+                    if (visibility.visible(view)) scheduleDrain();
                     return;
                 }
             }
@@ -150,6 +179,28 @@ final class ExitTaskbarDeferral {
                 RecentsMotion.log("Deferred taskbar rebuild failed: " + failure);
             } finally { replaying = false; }
         }
+        if (PENDING.isEmpty() && AFTER_HOME.isEmpty()) stopWatching();
+    }
+
+    private static void watch(Context context, View view) {
+        if (visibility == null) {
+            visibility = new VisibleWork(context.getApplicationContext(), ExitTaskbarDeferral::scheduleDrain);
+            visibility.start();
+        }
+        ViewTreeObserver next = view == null ? null : view.getViewTreeObserver();
+        if (next == observedTree) return;
+        if (observedTree != null && observedTree.isAlive())
+            observedTree.removeOnWindowVisibilityChangeListener(WINDOW_VISIBILITY);
+        observedTree = next;
+        if (next != null && next.isAlive()) next.addOnWindowVisibilityChangeListener(WINDOW_VISIBILITY);
+    }
+
+    private static void stopWatching() {
+        if (visibility != null) visibility.stop();
+        visibility = null;
+        if (observedTree != null && observedTree.isAlive())
+            observedTree.removeOnWindowVisibilityChangeListener(WINDOW_VISIBILITY);
+        observedTree = null;
     }
 
     private static final class Request {

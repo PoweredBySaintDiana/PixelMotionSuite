@@ -130,7 +130,7 @@ final class RecentsDockHost {
                 // original gesture. Abandon its old source before taking over.
                 stopReveal(existingPanel.owner.get());
                 stopReveal(existingPanel.committedOwner.get());
-                log("new gesture abandons previous dock launch");
+                if (RecentsMotion.TRACE) log("new gesture abandons previous dock launch");
                 removeIfCurrent(recents, existingPanel);
                 existingPanel = null;
             }
@@ -161,7 +161,7 @@ final class RecentsDockHost {
                         ending.settled = false;
                         ending.stopSelectionPoll();
                         ending.setInteractive(false);
-                        log("home release holding y=" + ending.revealOffset
+                        if (RecentsMotion.TRACE) log("home release holding y=" + ending.revealOffset
                                 + " progress=" + progress);
                     }
                 }
@@ -172,7 +172,7 @@ final class RecentsDockHost {
                 if (!hasRecentsIntent(handler)) return;
                 reveal = new RecentsReveal();
                 REVEALS.put(handler, reveal);
-                log("recents intent accepted; handoff from finger to card entry spring");
+                if (RecentsMotion.TRACE) log("recents intent accepted; handoff from finger to card entry spring");
             }
             Panel panel = obtain(recents);
             if (panel == null) return;
@@ -208,7 +208,7 @@ final class RecentsDockHost {
                 int bucket = Math.round(progress * 10f);
                 if (bucket != reveal.followBucket) {
                     reveal.followBucket = bucket;
-                    log("portrait app dock follows finger shift=" + progress
+                    if (RecentsMotion.TRACE) log("portrait app dock follows finger shift=" + progress
                             + " y=" + panel.revealOffset);
                 }
             }
@@ -220,7 +220,7 @@ final class RecentsDockHost {
                     if (entryPanel.generation != entryGeneration || entryPanel.launchBusy()
                             || entryPanel.returningHome || current(entryPanel.recents.get()) != entryPanel) return;
                     entryPanel.entryMotionFinished = true;
-                    log("app dock entry spring complete g=" + entryGeneration);
+                    if (RecentsMotion.TRACE) log("app dock entry spring complete g=" + entryGeneration);
                     if (entryPanel.entryCommitted) finishOverviewEntry(entryPanel, entryOwner);
                 }
             };
@@ -260,7 +260,7 @@ final class RecentsDockHost {
                 panel.entryMotionFinished = true;
                 if (panel.entryCommitted) finishOverviewEntry(panel, handler);
             }
-            log("portrait app finger released; start dock settle y=" + panel.revealOffset);
+            if (RecentsMotion.TRACE) log("portrait app finger released; start dock settle y=" + panel.revealOffset);
         } catch (Throwable failure) { error("app finger release", failure); }
     }
 
@@ -283,7 +283,7 @@ final class RecentsDockHost {
             int bucket = Math.round(panel.revealOffset / 48f);
             if (bucket != panel.homeFollowBucket) {
                 panel.homeFollowBucket = bucket;
-                log("portrait home dock follows finger rawY=" + fingerY
+                if (RecentsMotion.TRACE) log("portrait home dock follows finger rawY=" + fingerY
                         + " y=" + panel.revealOffset);
             }
         } catch (Throwable failure) { error("home finger progress", failure); }
@@ -309,7 +309,7 @@ final class RecentsDockHost {
                 panel.entryMotionFinished = true;
                 if (panel.entryCommitted) finishOverviewEntry(panel, null);
             }
-            log("portrait home finger released; start dock settle y=" + panel.revealOffset);
+            if (RecentsMotion.TRACE) log("portrait home finger released; start dock settle y=" + panel.revealOffset);
         } catch (Throwable failure) { error("home finger release", failure); }
     }
 
@@ -330,7 +330,7 @@ final class RecentsDockHost {
             // WorkspaceRevealAnim creates a preparation state animation and
             // immediately ends it at duration 0 before the visible transition.
             // Attaching here would teleport the independent dock to the bottom.
-            log("ignore reveal preparation dock track");
+            if (RecentsMotion.TRACE) log("ignore reveal preparation dock track");
             return;
         }
         try {
@@ -556,7 +556,7 @@ final class RecentsDockHost {
             if (panel != null && panel.container == container && panel.launched) stale.add(panel);
         }
         for (Panel panel : stale) {
-            log("release dock launch at stopped window");
+            if (RecentsMotion.TRACE) log("release dock launch at stopped window");
             View view = panel.recents.get();
             if (view != null) removeIfCurrent(view, panel);
             else panel.detach();
@@ -574,7 +574,7 @@ final class RecentsDockHost {
         for (Panel panel : stale) {
             stopReveal(panel.owner.get());
             stopReveal(panel.committedOwner.get());
-            log("HOME abandons previous dock launch");
+            if (RecentsMotion.TRACE) log("HOME abandons previous dock launch");
             View view = panel.recents.get();
             if (view != null) removeIfCurrent(view, panel);
             else panel.detach();
@@ -603,7 +603,7 @@ final class RecentsDockHost {
                             || Boolean.TRUE.equals(call(recents, "isGestureActive"))) return;
                     if (state == normalState || state == allAppsState) {
                         if (!panel.holdForNativeTransition()) {
-                            log("remove inactive dock after orientation state=" + state);
+                            if (RecentsMotion.TRACE) log("remove inactive dock after orientation state=" + state);
                             removeIfCurrent(recents, panel);
                         }
                     } else if (state == overviewState && !panel.settled) {
@@ -685,7 +685,7 @@ final class RecentsDockHost {
                         || panel.launchBusy() || panel.returningHome) return;
                 panel.settled = true;
                 panel.setProgress(1f);
-                log("overview dock entry complete");
+                if (RecentsMotion.TRACE) log("overview dock entry complete");
             }
         };
         View view = panel.recents.get();
@@ -787,7 +787,7 @@ final class RecentsDockHost {
             throw failure;
         }
         PANELS.put(recents, new WeakReference<>(panel));
-        log("top-layer dock attached: " + container.getClass().getSimpleName()
+        if (RecentsMotion.TRACE) log("top-layer dock attached: " + container.getClass().getSimpleName()
                 + " icons=" + panel.iconCount + " qsb=" + panel.hasQsb
                 + " slots=" + metrics.slots + " sameWindow=" + panel.sameWindow
                 + " height=" + height + " tracking=" + panel.shelf);
@@ -845,7 +845,7 @@ final class RecentsDockHost {
                 }
                 panel.cancelRoutedTouch();
                 panel.routedTouch = true;
-                log("touch routed down x=" + event.getX() + " y=" + event.getY()
+                if (RecentsMotion.TRACE) log("touch routed down x=" + event.getX() + " y=" + event.getY()
                         + " sameWindow=" + panel.sameWindow);
             }
             if (!panel.routedTouch) continue;
@@ -914,6 +914,7 @@ final class RecentsDockHost {
         int layeredChildCount = -1, layeredChildIndex = -1;
         int iconCount, generation;
         boolean selectionPollScheduled, selectionPolled;
+        VisibleWork selectionVisibility;
         MotionEvent lastRoutedEvent;
         long lastTouchDown = -1, lastTouchTime = -1;
         int lastTouchAction = -1;
@@ -956,12 +957,14 @@ final class RecentsDockHost {
             suggestionsChanged = new Runnable() {
                 @Override public void run() {
                     if (getWindowToken() == null) return;
+                    if (!selectionVisibility.visible(Panel.this)) { pendingRefresh = true; return; }
                     if (launchBusy()) { pendingRefresh = true; return; }
                     if (routedTouch) { pendingRefresh = true; return; }
                     try { refresh(); }
                     catch (Throwable failure) { error("suggestions update", failure); }
                 }
             };
+            selectionVisibility = new VisibleWork(context, this::selectionVisibilityChanged);
         }
 
         void refresh() throws Throwable {
@@ -994,13 +997,28 @@ final class RecentsDockHost {
             interactiveKnown = false;
             setInteractive(settled && !launchBusy());
             requestLayout();
-            log("suggestions bound count=" + iconCount + " slots=" + metrics.slots
+            if (RecentsMotion.TRACE) log("suggestions bound count=" + iconCount + " slots=" + metrics.slots
                     + " animated=" + animatedIndex);
         }
 
         boolean canPollSelection() {
-            return !disposed && getWindowToken() != null && settled && !launchBusy()
-                    && !routedTouch && getVisibility() == VISIBLE && getAlpha() >= .05f;
+            return !disposed && selectionVisibility != null && selectionVisibility.visible(this)
+                    && settled && !launchBusy() && !routedTouch && getAlpha() >= .05f;
+        }
+
+        void selectionVisibilityChanged() {
+            if (disposed || selectionVisibility == null) return;
+            if (!selectionVisibility.visible(this)) {
+                pendingRefresh = true;
+                stopSelectionPoll();
+                removeCallbacks(suggestionsChanged);
+                return;
+            }
+            if (pendingRefresh && !launchBusy() && !routedTouch) {
+                removeCallbacks(suggestionsChanged);
+                post(suggestionsChanged);
+            }
+            scheduleSelectionPoll();
         }
 
         void scheduleSelectionPoll() {
@@ -1210,7 +1228,7 @@ final class RecentsDockHost {
             if (changed) {
                 layerEndpointHandled = false;
                 requestLayout();
-                log("orientation degrees=" + degrees + " landscape=" + landscape + " hostEdge=" + dockEdge
+                if (RecentsMotion.TRACE) log("orientation degrees=" + degrees + " landscape=" + landscape + " hostEdge=" + dockEdge
                         + " touch=" + touchRotation + " display=" + displayRotation + " buffer=" + bufferRotation);
             }
         }
@@ -1256,7 +1274,7 @@ final class RecentsDockHost {
             launchCompletion = new WeakReference<>(completionCallbacks);
             final int launchGeneration = generation;
             setInteractive(false);
-            log("native icon/QSB launch accepted sameWindow=" + sameWindow);
+            if (RecentsMotion.TRACE) log("native icon/QSB launch accepted sameWindow=" + sameWindow);
             Runnable cleanup = new Runnable() {
                 @Override public void run() {
                     View panel = recents.get();
@@ -1350,7 +1368,7 @@ final class RecentsDockHost {
                             settled = true;
                             setProgress(1f);
                         } else if (state == normalState || state == allAppsState) {
-                            log("remove cancelled dock track in state=" + state);
+                            if (RecentsMotion.TRACE) log("remove cancelled dock track in state=" + state);
                             removeIfCurrent(overview, Panel.this);
                         }
                     } catch (Throwable failure) { error("cancelled track state", failure); }
@@ -1514,6 +1532,7 @@ final class RecentsDockHost {
         void dispose() {
             if (disposed) return;
             disposed = true;
+            if (selectionVisibility != null) selectionVisibility.stop();
             stopSelectionPoll();
             windowHandoff = null;
             generation++;
@@ -1559,13 +1578,30 @@ final class RecentsDockHost {
             deferDetachRemoval = false;
             deferredRemovalPosted = false;
             detachRemovalToken++;
+            selectionVisibility.start();
             DockSuggestions.addListener(suggestionsChanged);
             post(suggestionsChanged);
+            selectionVisibilityChanged();
         }
 
         @Override protected void onDetachedFromWindow() {
             dispose();
             super.onDetachedFromWindow();
+        }
+
+        @Override protected void onWindowVisibilityChanged(int visibility) {
+            super.onWindowVisibilityChanged(visibility);
+            if (selectionVisibility != null) selectionVisibilityChanged();
+        }
+
+        @Override protected void onVisibilityChanged(View changedView, int visibility) {
+            super.onVisibilityChanged(changedView, visibility);
+            if (selectionVisibility != null) selectionVisibilityChanged();
+        }
+
+        @Override public void onWindowFocusChanged(boolean focused) {
+            super.onWindowFocusChanged(focused);
+            if (selectionVisibility != null) selectionVisibilityChanged();
         }
 
         int dp(int value) { return Math.round(value * getResources().getDisplayMetrics().density); }
@@ -1624,7 +1660,7 @@ final class RecentsDockHost {
             int next = Math.round(fraction * 4f);
             if (next != bucket) {
                 bucket = next;
-                log("track " + name + " g=" + generation + " progress=" + fraction
+                if (RecentsMotion.TRACE) log("track " + name + " g=" + generation + " progress=" + fraction
                         + " mapped=" + mapped + " y=" + panel.revealOffset);
             }
         }
@@ -1650,13 +1686,13 @@ final class RecentsDockHost {
             set(panel, startY + (endY - startY) * clamp(fraction));
         }
         void start() {
-            log("track " + name + " g=" + generation + " from=" + startY + " to=" + endY
+            if (RecentsMotion.TRACE) log("track " + name + " g=" + generation + " from=" + startY + " to=" + endY
                     + " direction=" + (endY >= startY ? "down" : "up") + " gain=" + hintGain);
         }
         void finishLog(Panel panel) {
             if (finished) return;
             finished = true;
-            log("track " + name + " g=" + generation + " " + (cancelled ? "cancelled" : "ended")
+            if (RecentsMotion.TRACE) log("track " + name + " g=" + generation + " " + (cancelled ? "cancelled" : "ended")
                     + " y=" + panel.revealOffset);
         }
         void end(Panel panel, boolean remove) {

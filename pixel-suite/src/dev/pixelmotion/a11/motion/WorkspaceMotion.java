@@ -164,7 +164,7 @@ final class WorkspaceMotion {
         });
         running = set;
         set.start();
-        Motion.log("workspace " + (nextRising ? "rise" : "sink") + " views=" + views.size()
+        if (Motion.TRACE) Motion.log("workspace " + (nextRising ? "rise" : "sink") + " views=" + views.size()
                 + " takeover=" + continuing + " reverse=" + (continuing && nextRising != wasRising));
     }
 

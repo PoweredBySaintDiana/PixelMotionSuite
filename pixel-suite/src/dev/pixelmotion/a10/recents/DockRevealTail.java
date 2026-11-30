@@ -43,7 +43,7 @@ final class DockRevealTail {
                     Spring spring = new Spring(p.thisObject);
                     if (spring.usable()) {
                         SPRINGS.put((ValueAnimator) p.getResult(), spring);
-                        log("capture spring start=" + spring.start + " end=" + spring.end
+                        if (RecentsMotion.TRACE) log("capture spring start=" + spring.start + " end=" + spring.end
                                 + " physicalDuration=" + spring.physicalDuration);
                     }
                 } catch (Throwable error) { log("attachment spring unavailable: " + error); }
@@ -61,7 +61,7 @@ final class DockRevealTail {
                     View recents = (View) view;
                     p.setObjectExtra("pixelDockRecents", recents);
                     float[] values = (float[]) p.args[1];
-                    log("create card clock values=" + java.util.Arrays.toString(values));
+                    if (RecentsMotion.TRACE) log("create card clock values=" + java.util.Arrays.toString(values));
                     Session session = CAPTURING.get();
                     Object owner = session == null ? null : session.owner.get();
                     if (values != null && values.length > 0
@@ -444,7 +444,7 @@ final class DockRevealTail {
             lastPlayTime = clock.playTime;
             RecentsDockHost.Panel view = panel.get();
             if (view != null) { view.setAlpha(1f); view.setVisibility(View.VISIBLE); }
-            log("begin " + clock.name + " fromY=" + fromY + " raw=" + fromRaw
+            if (RecentsMotion.TRACE) log("begin " + clock.name + " fromY=" + fromY + " raw=" + fromRaw
                     + " remaining=" + (clock.duration - lastPlayTime) + " spring=" + (clock.spring != null));
             // A late capture near a spring's zero crossing cannot be divided
             // safely. Continue from actual Y with one complete, scaled entry.
@@ -522,7 +522,7 @@ final class DockRevealTail {
                 @Override public void onAnimationCancel(Animator animation) { cancelled = true; }
                 @Override public void onAnimationEnd(Animator animation) { if (!cancelled) finish(); }
             });
-            log("native reveal cancelled; continue remaining=" + remaining + " raw=" + startRaw);
+            if (RecentsMotion.TRACE) log("native reveal cancelled; continue remaining=" + remaining + " raw=" + startRaw);
             continuation.start();
         }
 
@@ -546,7 +546,7 @@ final class DockRevealTail {
                 @Override public void onAnimationCancel(Animator animation) { cancelled = true; }
                 @Override public void onAnimationEnd(Animator animation) { if (!cancelled) finish(); }
             });
-            log("late clock fallback fromY=" + fromY + " raw=" + fromRaw + " duration=300");
+            if (RecentsMotion.TRACE) log("late clock fallback fromY=" + fromY + " raw=" + fromRaw + " duration=300");
             continuation.start();
         }
 
@@ -554,7 +554,7 @@ final class DockRevealTail {
             if (!valid()) { cancel(); return; }
             RecentsDockHost.Panel view = panel.get();
             view.setRevealOffset(0f);
-            log("finish " + clock.name + " rawStart=" + fromRaw + " minY=" + minY + " endY=0");
+            if (RecentsMotion.TRACE) log("finish " + clock.name + " rawStart=" + fromRaw + " minY=" + minY + " endY=0");
             release();
             if (completion != null) completion.run();
         }

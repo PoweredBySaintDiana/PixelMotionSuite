@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.pixelmotion.a10.recents"
-    android:versionCode="60"
-    android:versionName="2.3.18">
+    android:versionCode="61"
+    android:versionName="2.3.19">
     <permission android:name="dev.pixelmotion.a10.recents.permission.AOD_CONTROL" android:protectionLevel="signature" />
     <uses-permission android:name="dev.pixelmotion.a10.recents.permission.AOD_CONTROL" />
     <queries>

@@ -34,6 +34,7 @@ import java.util.WeakHashMap;
 import java.util.IdentityHashMap;
 
 public final class Motion implements IXposedHookLoadPackage {
+    static final boolean TRACE = false;
     private static final String PKG = "com.google.android.apps.nexuslauncher";
     private static final String LAUNCHER = "com.android.launcher3.Launcher";
     private static final String UTIL = "com.android.quickstep.util.";
@@ -175,7 +176,7 @@ public final class Motion implements IXposedHookLoadPackage {
                         || (drag == null && !legacyGeometry)) return;
                 // The icon factory certifies this is a real home icon target,
                 // even when the window is already small at the end of a long drag.
-                if (!legacyGeometry) log("v7.8 compact-window landing: "
+                if (TRACE && !legacyGeometry) log("v7.8 compact-window landing: "
                         + from.width() + "x" + from.height() + " -> " + to.width() + "x" + to.height());
                 int stock = tracking.getInt(p.thisObject);
                 if (stock == 1 || stock == 2) {
@@ -193,7 +194,7 @@ public final class Motion implements IXposedHookLoadPackage {
                 addAnimatorListener.invoke(owner, new AnimatorListenerAdapter() {
                     @Override public void onAnimationEnd(Animator animation) {
                         if (LANDINGS.remove(owner) == landing && landing.axis != null) {
-                            log("v7.8 landing: speed=" + landing.speed + "dp/ms, drag=" + landing.drag
+                            if (TRACE) log("v7.8 landing: speed=" + landing.speed + "dp/ms, drag=" + landing.drag
                                     + ", travel=" + landing.travel + "dp, damping=" + landing.damping
                                     + ", peak=" + landing.peak + "/" + landing.target + "dp; settle="
                                     + landing.settling);
@@ -398,7 +399,7 @@ public final class Motion implements IXposedHookLoadPackage {
                 if (!onUiThread() || p.hasThrowable()) return;
                 Object owner = backLauncher.get(p.thisObject);
                 if (!launcher.isInstance(owner)) return;
-                log("v8 back sink trigger");
+                if (TRACE) log("v8 back sink trigger");
                 try {
                     shiftWorkspace(owner, WORKSPACE_SHIFT_VELOCITY, loader, workspace, hotseat, false);
                 } catch (Throwable error) {
@@ -499,7 +500,7 @@ public final class Motion implements IXposedHookLoadPackage {
                     long scaled = timing == null ? Math.max(1L, Math.round(duration * OPEN_DURATION_SCALE))
                             : OpeningTiming.TOTAL_MS;
                     animator.setDuration(scaled);
-                    log("app open " + (timing == null ? "default" : "A10 " + timing)
+                    if (TRACE) log("app open " + (timing == null ? "default" : "A10 " + timing)
                             + ": " + duration + " -> " + scaled + " ms");
                 }
             });
@@ -514,7 +515,7 @@ public final class Motion implements IXposedHookLoadPackage {
                 @Override protected void afterHookedMethod(MethodHookParam p) {
                     if (p.hasThrowable() || !onUiThread() || (Boolean) p.args[3]) return;
                     long skipped = OpeningStart.advance((AnimatorSet) p.args[0], OPEN_ANIMATORS);
-                    if (skipped >= 0) log("A10 icon start: wrapper delay " + skipped + " ms, icon time 16 ms");
+                    if (TRACE && skipped >= 0) log("A10 icon start: wrapper delay " + skipped + " ms, icon time 16 ms");
                 }
             });
         } catch (ReflectiveOperationException error) {
@@ -570,7 +571,7 @@ public final class Motion implements IXposedHookLoadPackage {
                     Object owner = manager == null ? null : transitionLauncher.get(manager);
                     if (FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true)
                             && onUiThread() && launcher.isInstance(owner)) {
-                        log("v8 launch rise trigger");
+                        if (TRACE) log("v8 launch rise trigger");
                         try {
                             shiftWorkspace(owner, WORKSPACE_SHIFT_VELOCITY, loader, workspace, hotseat, true);
                         } catch (Throwable error) {
@@ -794,7 +795,7 @@ public final class Motion implements IXposedHookLoadPackage {
         if (!loggedShift) {
             loggedShift = true;
         }
-        log("v8.1 shift " + (rising ? "rise" : "sink")
+        if (TRACE) log("v8.1 shift " + (rising ? "rise" : "sink")
                 + " blocks=" + targets.size() + " offset=" + Math.round(offset)
                 + " dock=" + Math.round(dockDistance) + (dockLaunch ? " (dock launch)" : ""));
     }
@@ -1141,7 +1142,7 @@ public final class Motion implements IXposedHookLoadPackage {
                             if (allowed instanceof Enum && "HOME".equals(((Enum<?>) allowed).name())) {
                                 target = allowed;
                                 p.setResult(target);
-                                android.util.Log.i("PixelFling239", "diagonal NEW_TASK -> HOME vx=" + velocity.x + " vy=" + velocity.y);
+                                if (TRACE) android.util.Log.i("PixelFling239", "diagonal NEW_TASK -> HOME vx=" + velocity.x + " vy=" + velocity.y);
                             }
                         }
                     }
@@ -1157,7 +1158,7 @@ public final class Motion implements IXposedHookLoadPackage {
                     if (swipeProbe != null) swipeProbe.bind(p.thisObject, created);
                 }
             });
-            swipeProbe = HomeSwipeProbe.install(loader, launcherHandler);
+            if (TRACE) swipeProbe = HomeSwipeProbe.install(loader, launcherHandler);
             android.util.Log.i("PixelFling239", "15 degree quick-switch rule active; left trace=" + (swipeProbe != null));
         } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
             log("Home fling direction unavailable: " + error);

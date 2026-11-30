@@ -44,7 +44,7 @@ final class OverviewDock {
             }
             if (session.logged || endingHome) return;
             session.logged = true;
-            log("independent dock gesture progress=" + progress
+            if (RecentsMotion.TRACE) log("independent dock gesture progress=" + progress
                     + " panel=" + recents.getClass().getSimpleName());
         } catch (Throwable failure) {
             error("gesture diagnostic", failure);
@@ -55,7 +55,7 @@ final class OverviewDock {
         if (recents == null) return;
         try {
             RecentsDockHost.onOverview(recents, overview);
-            log("independent dock overview=" + overview);
+            if (RecentsMotion.TRACE) log("independent dock overview=" + overview);
         } catch (Throwable failure) {
             error("overview diagnostic", failure);
         }

@@ -55,7 +55,7 @@ final class DockLaunch {
             @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
                 if (!(p.args[0] instanceof View) || !known((View) p.args[0]) || p.hasThrowable()) return;
                 Object runner = Reflect.get(p.thisObject, "mAppLaunchRunner");
-                log("dock launch factory=" + (runner == null ? "null" : runner.getClass().getSimpleName())
+                if (RecentsMotion.TRACE) log("dock launch factory=" + (runner == null ? "null" : runner.getClass().getSimpleName())
                         + " animationType=" + (p.args[1] == null ? "null" : Reflect.get(p.args[1], "animationType")));
                 if (Math.abs(((View) p.args[0]).getRotation()) > 1f && runner != null)
                     directRotatingTransition(p.thisObject, (View) p.args[0], runner, p.getResult());
@@ -71,7 +71,7 @@ final class DockLaunch {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     if (p.args[0] instanceof View && known((View) p.args[0])) {
                         p.setResult(null);
-                        log("dock container factory bypassed for prediction icon");
+                        if (RecentsMotion.TRACE) log("dock container factory bypassed for prediction icon");
                     }
                 }
             });
@@ -93,7 +93,7 @@ final class DockLaunch {
                 @Override protected void beforeHookedMethod(MethodHookParam p) throws Throwable {
                     Object view = Reflect.get(p.thisObject, "mV");
                     if (view instanceof View && known((View) view)) {
-                        log("dock native icon runner starts apps=" + Array.getLength(p.args[1])
+                        if (RecentsMotion.TRACE) log("dock native icon runner starts apps=" + Array.getLength(p.args[1])
                                 + " source attached=" + (((View) view).getWindowToken() != null));
                     }
                 }
@@ -106,7 +106,7 @@ final class DockLaunch {
             XposedBridge.hookMethod(method, new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
                     Object factory = ROTATING_FACTORIES.get(p.thisObject);
-                    if (factory != null) log("dock rotating native dispatch=" + event);
+                    if (factory != null) if (RecentsMotion.TRACE) log("dock rotating native dispatch=" + event);
                 }
             });
         }
@@ -118,7 +118,7 @@ final class DockLaunch {
             final String event = name;
             XposedBridge.hookMethod(method, new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
-                    if (ROTATING_TRANSITIONS.contains(p.thisObject)) log("dock rotating bridge=" + event);
+                    if (ROTATING_TRANSITIONS.contains(p.thisObject)) if (RecentsMotion.TRACE) log("dock rotating bridge=" + event);
                 }
             });
         }
@@ -155,7 +155,7 @@ final class DockLaunch {
                     if (direct != null && direct[0] == bridge) DIRECT_SOURCES.remove(source);
                 }
             });
-            log("dock rotating launch uses direct native icon transition");
+            if (RecentsMotion.TRACE) log("dock rotating launch uses direct native icon transition");
         } catch (Throwable failure) { log("dock direct native transition unavailable: " + failure); }
     }
 
@@ -171,7 +171,7 @@ final class DockLaunch {
         final View overview = (View) Reflect.call(container, "getOverviewPanel");
         Object controller = Reflect.get(overview, "mRecentsAnimationController");
         if (controller == null) {
-            log("dock icon launch already outside live recents container="
+            if (RecentsMotion.TRACE) log("dock icon launch already outside live recents container="
                     + container.getClass().getSimpleName());
             return false;
         }
@@ -183,7 +183,7 @@ final class DockLaunch {
             @Override public void run() {
                 if (ran) return;
                 ran = true;
-                log("dock live recents finished; launch source attached="
+                if (RecentsMotion.TRACE) log("dock live recents finished; launch source attached="
                         + (source.getWindowToken() != null));
                 launch.run();
             }
@@ -211,7 +211,7 @@ final class DockLaunch {
             }
 
         };
-        log("dock icon launch snapshots and finishes live recents container="
+        if (RecentsMotion.TRACE) log("dock icon launch snapshots and finishes live recents container="
                 + container.getClass().getSimpleName());
         final Runnable requestFinish = new Runnable() {
             @Override public void run() {
