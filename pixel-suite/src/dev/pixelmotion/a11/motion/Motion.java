@@ -65,6 +65,7 @@ public final class Motion implements IXposedHookLoadPackage {
     @Override public void handleLoadPackage(final LoadPackageParam pkg) throws Throwable {
         if (!PKG.equals(pkg.packageName) || !PKG.equals(pkg.processName) || Build.VERSION.SDK_INT != 37) return;
         if (!FeatureConfig.enabled(FeatureConfig.MOTION_ICON, true)
+                && !FeatureConfig.enabled(FeatureConfig.MOTION_CONTENT_SCALE, true)
                 && !FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true)
                 && !FeatureConfig.enabled(FeatureConfig.MOTION_PAGE, true)) return;
         Class<?> app = load("com.android.launcher3.LauncherApplication", pkg.classLoader);
@@ -84,6 +85,12 @@ public final class Motion implements IXposedHookLoadPackage {
     }
 
     private static void install(ClassLoader loader) throws Throwable {
+        // Independent of the general icon-motion switch; this hook only changes
+        // the opening properties, never the shared live-tile/return surfaces.
+        try { OpeningContent.install(loader); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            log("A10 opening content unavailable: " + error);
+        }
         boolean iconMotion = FeatureConfig.enabled(FeatureConfig.MOTION_ICON, true);
         boolean workspaceMotion = FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true);
         boolean pageMotion = FeatureConfig.enabled(FeatureConfig.MOTION_PAGE, true);
@@ -123,12 +130,8 @@ public final class Motion implements IXposedHookLoadPackage {
         final Field retargetSpring = field(retarget, "$siblingAnimation");
         Method retargetUpdate = method(retarget, "onAnimationUpdate", android.animation.ValueAnimator.class);
         Class<?> factory = load("com.android.quickstep.LauncherSwipeHandlerV2$LauncherHomeAnimationFactory", loader);
-        Class<?> floatingFactory = load("com.android.quickstep.LauncherSwipeHandlerV2$FloatingViewHomeAnimationFactory", loader);
         final Field outerHandler = field(factory, "this$0");
-        final Field sibling = field(floatingFactory, "mSiblingAnimation");
-        final Field container = field(load("com.android.quickstep.AbsSwipeUpHandler", loader), "mContainer");
         final Class<?> handler = load("com.android.quickstep.LauncherSwipeHandlerV2", loader);
-        Method homeAtomic = method(factory, "playAtomicAnimation", float.class);
         Class<?> floatingIcon = load("com.android.launcher3.views.FloatingIconView", loader);
         final Field opening = field(floatingIcon, "mIsOpening");
         final Field original = field(floatingIcon, "mOriginalIcon");
@@ -284,24 +287,9 @@ public final class Motion implements IXposedHookLoadPackage {
                     clearSpring(p.thisObject);
             }
         });
-        XposedBridge.hookMethod(homeAtomic, new XC_MethodHook() {
-            @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
-                if (!FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true)) return;
-                if (!onUiThread() || p.hasThrowable()) return;
-                if (!floatingFactory.isInstance(p.thisObject)) return;
-                Object springObject = sibling.get(p.thisObject);
-                Object swipe = outerHandler.get(p.thisObject);
-                Object owner = swipe != null && handler.isInstance(swipe) ? container.get(swipe) : null;
-                if (springObject != null && owner != null && launcher.isInstance(owner)) {
-                    float velocity = p.args.length > 0 && p.args[0] instanceof Number
-                            ? ((Number) p.args[0]).floatValue() : 0f;
-                    try {
-                        shiftWorkspace(owner, velocity, loader, workspace, hotseat, false);
-                    } catch (Throwable error) {
-                        log("v6 workspace spring skipped: " + error);
-                    }
-                }
-            }
+        if (workspaceMotion) WorkspaceReturn.installHomeAnimation(loader, (owner, velocity, dockTarget) -> {
+            if (FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true))
+                shiftWorkspace(owner, velocity, loader, workspace, hotseat, false, dockTarget);
         });
         XposedBridge.hookMethod(scalingConstructor, new XC_MethodHook() {
             @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
@@ -710,6 +698,11 @@ public final class Motion implements IXposedHookLoadPackage {
      */
     private static void shiftWorkspace(final Object owner, float velocity, ClassLoader loader,
             Field workspaceField, Field hotseatField, boolean rising) throws Throwable {
+        shiftWorkspace(owner, velocity, loader, workspaceField, hotseatField, rising, dockLaunch);
+    }
+
+    private static void shiftWorkspace(final Object owner, float velocity, ClassLoader loader,
+            Field workspaceField, Field hotseatField, boolean rising, boolean dockTarget) throws Throwable {
         ViewGroup workspace = (ViewGroup) workspaceField.get(owner);
         ViewGroup hotseat = (ViewGroup) hotseatField.get(owner);
         if (workspace == null || hotseat == null || workspace.getWindowToken() == null) return;
@@ -761,13 +754,14 @@ public final class Motion implements IXposedHookLoadPackage {
         // clip its overshoot while it travels with the sink/rise.
         addParentClipChain(clipGuard, workspace, 5);
         addParentClipChain(clipGuard, hotseat, 5);
-        final float dockDistance = dockLaunch ? offset * 1.45f : offset;
+        final float dockDistance = rising ? (dockTarget ? offset * 1.45f : offset)
+                : WorkspaceSink.dockDistance(offset, density, dockTarget);
         List<Float> distances = new ArrayList<>();
         for (int i = 0; i < targets.size(); i++) {
             distances.add(i == hotseatIndex ? dockDistance : offset);
         }
-        // Row gradient: the dock uses the base distance and each page row adds
-        // a little more, so the top row travels farthest (A11's 1.00-1.24 ramp).
+        // Rows add up to 35% to the page's base travel. A return to Hotseat
+        // explicitly leads even that strongest row; other returns stay native.
         if (pageItems != null) {
             Field cellY = field(load("com.android.launcher3.celllayout.CellLayoutLayoutParams", loader), "mCellY");
             Field cellSpan = field(load("com.android.launcher3.celllayout.CellLayoutLayoutParams", loader), "cellVSpan");
@@ -797,7 +791,7 @@ public final class Motion implements IXposedHookLoadPackage {
         }
         if (TRACE) log("v8.1 shift " + (rising ? "rise" : "sink")
                 + " blocks=" + targets.size() + " offset=" + Math.round(offset)
-                + " dock=" + Math.round(dockDistance) + (dockLaunch ? " (dock launch)" : ""));
+                + " dock=" + Math.round(dockDistance) + (dockTarget ? " (dock target)" : ""));
     }
 
     static void continueWorkspace(Object owner) {

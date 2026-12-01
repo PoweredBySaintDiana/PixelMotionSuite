@@ -101,6 +101,7 @@ public final class SettingsActivity extends Activity {
             Bundle ambient = AodControls.request(SettingsActivity.this, AodControls.READ, false);
             return "{"
                     + pair(FeatureConfig.MOTION_ICON, preferences.getBoolean(FeatureConfig.MOTION_ICON, true)) + ","
+                    + pair(FeatureConfig.MOTION_CONTENT_SCALE, preferences.getBoolean(FeatureConfig.MOTION_CONTENT_SCALE, true)) + ","
                     + pair(FeatureConfig.SPLASH_LAYERS, preferences.getBoolean(FeatureConfig.SPLASH_LAYERS, true)) + ","
                     + pair(FeatureConfig.MOTION_WORKSPACE, preferences.getBoolean(FeatureConfig.MOTION_WORKSPACE, true)) + ","
                     + pair(FeatureConfig.MOTION_PAGE, preferences.getBoolean(FeatureConfig.MOTION_PAGE, true)) + ","

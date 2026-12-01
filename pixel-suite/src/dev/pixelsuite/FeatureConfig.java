@@ -10,6 +10,7 @@ public final class FeatureConfig {
     public static final String PACKAGE = "dev.pixelmotion.a10.recents";
     public static final String PREFS = "motion_switches";
     public static final String MOTION_ICON = "motion_icon_transition";
+    public static final String MOTION_CONTENT_SCALE = "motion_open_content_scale";
     public static final String SPLASH_LAYERS = "motion_splash_layers";
     public static final String MOTION_WORKSPACE = "motion_workspace_dip";
     public static final String MOTION_PAGE = "motion_page_recoil";
@@ -33,7 +34,8 @@ public final class FeatureConfig {
     }
 
     static boolean isMotionKey(String key) {
-        return SPLASH_LAYERS.equals(key) || MOTION_ICON.equals(key) || MOTION_WORKSPACE.equals(key) || MOTION_PAGE.equals(key)
+        return SPLASH_LAYERS.equals(key) || MOTION_ICON.equals(key) || MOTION_CONTENT_SCALE.equals(key)
+                || MOTION_WORKSPACE.equals(key) || MOTION_PAGE.equals(key)
                 || RECENTS_DOCK.equals(key) || RECENTS_LAYOUT.equals(key) || RECENTS_SHELF.equals(key)
                 || RECENTS_FLOAT.equals(key);
     }

@@ -109,6 +109,11 @@ final class RecentsDockHost {
         // OseWidgetView already supplies native search/voice/Lens click listeners.
         // Close the window after its native launch as we do for dock application clicks.
         XposedBridge.hookMethod(launchMethod, new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                if (!(p.args[0] instanceof View)) return;
+                Panel panel = panelAncestor((View) p.args[0]);
+                if (panel != null) panel.iconEntrance.reset();
+            }
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 if (p.hasThrowable() || p.getResult() == null || !(p.args[0] instanceof View)) return;
                 Panel panel = panelAncestor((View) p.args[0]);
@@ -141,6 +146,7 @@ final class RecentsDockHost {
             }
             if (endingHome) {
                 Panel ending = current(recents);
+                if (ending != null) ending.iconEntrance.cancelPendingRelease();
                 if (ending == null || ending.committedOwner.get() == handler) return;
                 Object target = call(get(handler, "mGestureState"), "getEndTarget");
                 if (target == null || !"HOME".equals(target.toString())) {
@@ -176,13 +182,14 @@ final class RecentsDockHost {
             }
             Panel panel = obtain(recents);
             if (panel == null) return;
-            if (panel.committedOwner.get() == handler) return;
+            if (panel.committedOwner.get() == handler && !panel.entryHoldForFinger) return;
             if (panel.owner.get() != handler) {
                 if (panel.windowHandoff != null) {
                     panel.windowHandoff = null;
                     DockAppBubble.cancel();
                 }
                 panel.clearStateAnimation();
+                panel.iconEntrance.reset();
                 panel.owner = new WeakReference<>(handler);
                 panel.committedOwner = new WeakReference<>(null);
                 panel.generation++;
@@ -194,23 +201,13 @@ final class RecentsDockHost {
                 panel.stopSelectionPoll();
                 panel.refresh();
             }
+            if (reveal.fingerReleased && endsInRecents(handler)) panel.releaseIconEntrance();
             if (panel.entryMotionFinished) return;
             // Before the card clock starts, only new finger displacement after
             // intent is accepted can move an app-entry dock. No late fraction
             // is applied in one frame when the panel is first attached.
-            if (Float.isNaN(reveal.intentShift)) reveal.intentShift = progress;
             if (!panel.entryLandscape() && !reveal.fingerReleased) {
-                float dragLength = panel.shelf;
-                try { dragLength = ((Number) get(handler, "mTransitionDragLength")).floatValue(); }
-                catch (Throwable ignored) { }
-                float follow = Math.max(0f, progress - reveal.intentShift) * dragLength / panel.shelf;
-                panel.setProgress(clamp(follow));
-                int bucket = Math.round(progress * 10f);
-                if (bucket != reveal.followBucket) {
-                    reveal.followBucket = bucket;
-                    if (RecentsMotion.TRACE) log("portrait app dock follows finger shift=" + progress
-                            + " y=" + panel.revealOffset);
-                }
+                followAppFinger(handler, panel, reveal, progress);
             }
             final Panel entryPanel = panel;
             final Object entryOwner = handler;
@@ -225,7 +222,12 @@ final class RecentsDockHost {
                 }
             };
             reveal.completion = completion;
-            if (panel.entryLandscape() || reveal.fingerReleased)
+            // Portrait stays attached to physical finger displacement until
+            // release, even if the native card attachment has already played.
+            // At release a finished clock needs a continuation from current Y.
+            if (reveal.fingerReleased)
+                DockRevealTail.continueReveal(recents, panel, panel.shelf, handler, completion);
+            else if (panel.entryLandscape())
                 DockRevealTail.beginReveal(recents, panel, panel.shelf, handler, completion);
         } catch (Throwable failure) { error("gesture", failure); }
     }
@@ -241,6 +243,57 @@ final class RecentsDockHost {
         } catch (Throwable failure) { error("recents reveal", failure); }
     }
 
+    /** Raw displacement still changes after the native normalized shift reaches one. */
+    static void onAppFingerProgress(Object handler) {
+        if (handler == null) return;
+        try {
+            RecentsReveal reveal = REVEALS.get(handler);
+            if (reveal == null || reveal.stopped || reveal.fingerReleased || !hasRecentsIntent(handler)) return;
+            Object view = get(handler, "mRecentsView");
+            Panel panel = view instanceof View ? current((View) view) : null;
+            if (panel == null || panel.owner.get() != handler || !panel.entryHoldForFinger
+                    || panel.entryLandscape() || panel.entryMotionFinished || DockRevealTail.isActive(panel)) return;
+            followAppFinger(handler, panel, reveal, ((Number) call(handler, "getCurrentShiftValue")).floatValue());
+        } catch (Throwable failure) { error("app finger progress", failure); }
+    }
+
+    private static void followAppFinger(Object handler, Panel panel, RecentsReveal reveal, float progress) throws Throwable {
+        float distance;
+        try { distance = ((Number) get(handler, "mCurrentDisplacement")).floatValue(); }
+        catch (NoSuchFieldException unavailable) {
+            float dragLength = ((Number) get(handler, "mTransitionDragLength")).floatValue();
+            distance = progress * dragLength;
+        }
+        if (!Float.isFinite(distance)) return;
+        if (Float.isNaN(reveal.intentDistance)) reveal.intentDistance = distance;
+        panel.setProgress(clamp((distance - reveal.intentDistance) / panel.shelf));
+        int bucket = Math.round(panel.revealOffset / 48f);
+        if (bucket != reveal.followBucket) {
+            reveal.followBucket = bucket;
+            if (RecentsMotion.TRACE) log("portrait app dock follows finger distance=" + distance + " y=" + panel.revealOffset);
+        }
+    }
+
+    static void onAppFingerReleaseStart(Object handler) {
+        if (handler == null) return;
+        try {
+            Object view = get(handler, "mRecentsView");
+            Panel panel = view instanceof View ? current((View) view) : null;
+            if (panel == null || (panel.owner.get() != handler && panel.committedOwner.get() != handler)) return;
+            panel.captureIconRelease();
+        } catch (Throwable failure) { error("app finger handoff", failure); }
+    }
+
+    static void onHomeFingerReleaseStart(Object controller) {
+        if (controller == null) return;
+        try {
+            Object view = get(controller, "mRecentsView");
+            Panel panel = view instanceof View ? current((View) view) : null;
+            if (panel != null && panel.entryHoldForFinger && panel.stateTrack != null
+                    && "OVERVIEW".equals(panel.stateTrack.name)) panel.captureIconRelease();
+        } catch (Throwable failure) { error("home finger handoff", failure); }
+    }
+
     static void onAppFingerReleased(Object handler) {
         if (handler == null) return;
         try {
@@ -251,10 +304,16 @@ final class RecentsDockHost {
             RecentsReveal reveal = REVEALS.get(handler);
             if (panel == null || reveal == null || (panel.owner.get() != handler
                     && panel.committedOwner.get() != handler)
-                    || !panel.entryHoldForFinger) return;
+                    || reveal.fingerReleased) return;
             reveal.fingerReleased = true;
+            if (endsInRecents(handler)) panel.releaseIconEntrance();
+            // Landscape already follows its native card clock. Its icon
+            // release still needs the same ACTION_UP as a portrait entry.
+            if (!panel.entryHoldForFinger) return;
             panel.entryHoldForFinger = false;
-            boolean started = reveal.completion != null && DockRevealTail.beginReveal(recents, panel,
+            // The attachment clock may have finished during a long pause.
+            // A committed RECENTS release must finish from current Y then.
+            boolean started = reveal.completion != null && DockRevealTail.continueReveal(recents, panel,
                     panel.shelf, handler, reveal.completion);
             if (!started && panel.revealOffset <= .5f) {
                 panel.entryMotionFinished = true;
@@ -299,6 +358,7 @@ final class RecentsDockHost {
             if (panel == null || !panel.entryHoldForFinger || panel.entryLandscape()
                     || panel.stateTrack == null || !"OVERVIEW".equals(panel.stateTrack.name)) return;
             panel.entryHoldForFinger = false;
+            panel.releaseIconEntrance();
             boolean started = DockRevealTail.continueReveal(recents, panel, panel.shelf, null, new Runnable() {
                 @Override public void run() {
                     panel.entryMotionFinished = true;
@@ -318,6 +378,11 @@ final class RecentsDockHost {
         Object target = call(get(handler, "mGestureState"), "getEndTarget");
         if (target != null) return "RECENTS".equals(target.toString());
         return Boolean.TRUE.equals(get(handler, "mHasMotionEverBeenPaused"));
+    }
+
+    private static boolean endsInRecents(Object handler) throws Throwable {
+        return handler != null && !Boolean.TRUE.equals(get(handler, "mIsLikelyToStartNewTask"))
+                && "RECENTS".equals(String.valueOf(call(get(handler, "mGestureState"), "getEndTarget")));
     }
 
     /** HOME uses a seekable HINT_STATE animation before committing OVERVIEW. */
@@ -344,6 +409,7 @@ final class RecentsDockHost {
                 stopReveal(panel.owner.get());
                 stopReveal(panel.committedOwner.get());
                 panel.clearStateAnimation();
+                panel.iconEntrance.reset();
                 panel.owner = new WeakReference<>(null);
                 panel.committedOwner = new WeakReference<>(null);
             } else if (panel != null && DockRevealTail.isActive(panel)) {
@@ -657,12 +723,14 @@ final class RecentsDockHost {
         panel.entryCommitted = true;
         if (owner != null) panel.committedOwner = new WeakReference<>(owner);
         if (panel.entryHoldForFinger) {
-            if (owner != null) {
-                stopReveal(owner);
-                panel.owner = new WeakReference<>(null);
-            }
+            // Keep observing the same finger/card clock until release. Early
+            // state publication must not strand a partly revealed dock.
             return;
         }
+        // Also covers the desktop shortcut into OVERVIEW, where there may be
+        // no app swipe handler or a completed native card animation already.
+        RecentsReveal entry = owner == null ? null : REVEALS.get(owner);
+        if (entry == null || entry.fingerReleased) panel.releaseIconEntrance();
         if (DockRevealTail.isActive(panel)) {
             stopReveal(owner);
             panel.owner = new WeakReference<>(null);
@@ -883,6 +951,7 @@ final class RecentsDockHost {
         final float shelf;
         final Metrics metrics;
         final FrameLayout predictionRow;
+        final DockIconEntrance iconEntrance = new DockIconEntrance(this::iconEntranceFinished);
         final boolean sameWindow;
         final Runnable suggestionsChanged;
         View qsb;
@@ -958,6 +1027,7 @@ final class RecentsDockHost {
                 @Override public void run() {
                     if (getWindowToken() == null) return;
                     if (!selectionVisibility.visible(Panel.this)) { pendingRefresh = true; return; }
+                    if (iconEntrance.active()) { pendingRefresh = true; return; }
                     if (launchBusy()) { pendingRefresh = true; return; }
                     if (routedTouch) { pendingRefresh = true; return; }
                     try { refresh(); }
@@ -972,7 +1042,7 @@ final class RecentsDockHost {
         }
 
         void refresh(List<Object> suggestions) throws Throwable {
-            if (routedTouch || launchBusy()) { pendingRefresh = true; return; }
+            if (routedTouch || launchBusy() || iconEntrance.active()) { pendingRefresh = true; return; }
             iconCount = 0;
             launched = false;
             pendingRefresh = false;
@@ -996,6 +1066,7 @@ final class RecentsDockHost {
             }
             interactiveKnown = false;
             setInteractive(settled && !launchBusy());
+            updateIconEntrance();
             requestLayout();
             if (RecentsMotion.TRACE) log("suggestions bound count=" + iconCount + " slots=" + metrics.slots
                     + " animated=" + animatedIndex);
@@ -1003,18 +1074,19 @@ final class RecentsDockHost {
 
         boolean canPollSelection() {
             return !disposed && selectionVisibility != null && selectionVisibility.visible(this)
-                    && settled && !launchBusy() && !routedTouch && getAlpha() >= .05f;
+                    && settled && !launchBusy() && !routedTouch && !iconEntrance.active() && getAlpha() >= .05f;
         }
 
         void selectionVisibilityChanged() {
             if (disposed || selectionVisibility == null) return;
             if (!selectionVisibility.visible(this)) {
+                iconEntrance.reset();
                 pendingRefresh = true;
                 stopSelectionPoll();
                 removeCallbacks(suggestionsChanged);
                 return;
             }
-            if (pendingRefresh && !launchBusy() && !routedTouch) {
+            if (pendingRefresh && !launchBusy() && !routedTouch && !iconEntrance.active()) {
                 removeCallbacks(suggestionsChanged);
                 post(suggestionsChanged);
             }
@@ -1084,6 +1156,9 @@ final class RecentsDockHost {
                 }
                 Object intent = call(info, "getIntent");
                 if (!(intent instanceof Intent)) return;
+                // A clicked icon is about to become the native launch source.
+                // Stop the cosmetic release clock before it can move that source.
+                iconEntrance.reset();
                 final Intent launchIntent = new Intent((Intent) intent);
                 if (!FeatureConfig.enabled(FeatureConfig.RECENTS_FLOAT, true)) {
                     Object completion = launchMethod.invoke(container, icon, launchIntent, info);
@@ -1208,6 +1283,18 @@ final class RecentsDockHost {
             int safeLeft = insets == null ? 0 : insets.left, safeTop = insets == null ? 0 : insets.top;
             int safeRight = insets == null ? 0 : insets.right, safeBottom = insets == null ? 0 : insets.bottom;
             int pad = Math.min(metrics.height - metrics.rowHeight, metrics.top + dockEdge.inset(safeLeft, safeTop, safeRight, safeBottom));
+            if (landscape) {
+                try {
+                    // Use the resting target, not the card's transient gesture
+                    // transform, so the Dock does not drift while swiping.
+                    Rect task = (Rect) call(overview, "getLastComputedTaskSize");
+                    if (task != null) pad = dockEdge.centeredInset(
+                            ((Number) get(properties, "widthPx")).intValue(),
+                            ((Number) get(properties, "heightPx")).intValue(),
+                            task.left, task.top, task.right, task.bottom,
+                            metrics.rowHeight, metrics.height - metrics.rowHeight, pad);
+                } catch (ReflectiveOperationException unavailable) { /* Retain native inset until layout is available. */ }
+            }
             int left = metrics.edge, right = metrics.edge, top = metrics.top, bottom = 0;
             if (landscape) {
                 left = dockEdge.vertical() ? (dockEdge == DockEdge.LEFT ? pad : 0) : metrics.edge + safeLeft;
@@ -1249,6 +1336,37 @@ final class RecentsDockHost {
             revealOffset = offset;
             setTranslationX(dockEdge.outwardX * offset);
             setTranslationY(dockEdge.outwardY * offset);
+            updateIconEntrance();
+        }
+
+        void updateIconEntrance() {
+            if (disposed || returningHome || taskLaunchAnimating || launchBusy()) {
+                iconEntrance.reset();
+                return;
+            }
+            iconEntrance.update(predictionRow, 1f - revealOffset / shelf, dockEdge, dp(36), revealOffset,
+                    entryLandscape(), qsb != null && qsb.getVisibility() == VISIBLE ? qsb : null);
+        }
+
+        void releaseIconEntrance() {
+            if (disposed || returningHome || taskLaunchAnimating || launchBusy()) return;
+            iconEntrance.release();
+            updateIconEntrance();
+        }
+
+        void captureIconRelease() {
+            if (disposed || returningHome || taskLaunchAnimating || launchBusy()) return;
+            iconEntrance.captureRelease(predictionRow, qsb != null && qsb.getVisibility() == VISIBLE ? qsb : null,
+                    dockEdge, revealOffset);
+        }
+
+        void iconEntranceFinished() {
+            if (disposed || launchBusy() || returningHome || taskLaunchAnimating) return;
+            if (pendingRefresh && selectionVisibility != null && selectionVisibility.visible(this)) {
+                removeCallbacks(suggestionsChanged);
+                post(suggestionsChanged);
+            }
+            scheduleSelectionPoll();
         }
 
         void recoverLaunch() {
@@ -1532,6 +1650,7 @@ final class RecentsDockHost {
         void dispose() {
             if (disposed) return;
             disposed = true;
+            iconEntrance.reset();
             if (selectionVisibility != null) selectionVisibility.stop();
             stopSelectionPoll();
             windowHandoff = null;
@@ -1609,7 +1728,7 @@ final class RecentsDockHost {
 
     /** A superseded native controller must not write over a newer gesture. */
     private static final class RecentsReveal {
-        float intentShift = Float.NaN;
+        float intentDistance = Float.NaN;
         Runnable completion;
         int followBucket = -1;
         boolean fingerReleased;

@@ -3,6 +3,12 @@ Pixel Motion Suite
 Original project code is licensed under the Apache License, Version 2.0.
 The following third-party works retain their respective licenses.
 
+NativeComplements (runtime integration)
+Source: https://github.com/AIXINJUELUOAI/NativeComplements
+Reference revision: e66b1a50e81ef42568ce64fe909108301dd26d8f (Apache-2.0).
+Pixel Motion Suite calls the separately installed module's IconAssets API.
+NativeComplements runtime code and icon assets are not bundled with this project.
+
 aod-wallpaper
 Copyright (c) 2026 Cheese (Cheese-nya). MIT License.
 The always-on wallpaper implementation adapts the v1.0 project for Android 17.

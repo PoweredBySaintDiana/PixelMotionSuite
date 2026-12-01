@@ -11,6 +11,23 @@ import de.robv.android.xposed.XposedBridge;
 import java.lang.reflect.Field;
 
 public final class LaunchOrigin {
+    /** Only the transient StartingWindowInfo is changed; never mutate the task's stored intent. */
+    static Intent windowIntent(Intent base, Intent from, String caller, IBinder cookie, int flags, long now) {
+        if (base==null) return null;
+        boolean valid = SplashPolicy.LAUNCHER.equals(caller) && cookie!=null && SplashPolicy.freshWindow(1,flags)
+                && from!=null && from.getComponent()!=null && Intent.ACTION_MAIN.equals(from.getAction()) && from.hasCategory(Intent.CATEGORY_LAUNCHER)
+                && SplashPolicy.fresh(from.getLongExtra(SplashPolicy.STAMP,0L),now) && SplashPolicy.validInset(from.getFloatExtra(SplashPolicy.INSET,Float.NaN));
+        if (!valid && !base.hasExtra(SplashPolicy.COOKIE) && !base.hasExtra(SplashPolicy.STAMP) && !base.hasExtra(SplashPolicy.INSET) && !base.hasExtra(SplashPolicy.TARGET)) return base;
+        Intent copy=new Intent(base); copy.removeExtra(SplashPolicy.COOKIE); copy.removeExtra(SplashPolicy.STAMP); copy.removeExtra(SplashPolicy.INSET); copy.removeExtra(SplashPolicy.TARGET);
+        if (valid) {
+            Bundle extra=new Bundle(); extra.putBinder(SplashPolicy.COOKIE,cookie);
+            extra.putLong(SplashPolicy.STAMP,from.getLongExtra(SplashPolicy.STAMP,0L)); extra.putFloat(SplashPolicy.INSET,from.getFloatExtra(SplashPolicy.INSET,Float.NaN));
+            extra.putString(SplashPolicy.TARGET,from.getComponent().flattenToString());
+            copy.putExtras(extra);
+        }
+        return copy;
+    }
+
     public static void install(ClassLoader loader) {
         try {
             Class<?> task=loader.loadClass("com.android.server.wm.Task"), record=loader.loadClass("com.android.server.wm.ActivityRecord"), window=loader.loadClass("android.window.StartingWindowInfo");
@@ -21,16 +38,8 @@ public final class LaunchOrigin {
                     Object result=call.getResult(), activity=call.args[0]; if (result==null || activity==null) return;
                     ActivityManager.RunningTaskInfo running=(ActivityManager.RunningTaskInfo)info.get(result);
                     if (running==null || running.baseIntent==null) return;
-                    Intent base=running.baseIntent, from=(Intent)intent.get(activity);
-                    IBinder key=null;
-                    if (SplashPolicy.LAUNCHER.equals(caller.get(activity)) && SplashPolicy.freshWindow(1,flags.getInt(result)) && from!=null && from.getComponent()!=null
-                            && Intent.ACTION_MAIN.equals(from.getAction()) && from.hasCategory(Intent.CATEGORY_LAUNCHER)
-                            && SplashPolicy.fresh(from.getLongExtra(SplashPolicy.STAMP,0L),SystemClock.uptimeMillis())) key=(IBinder)cookie.get(activity);
-                    if (key!=null || base.hasExtra(SplashPolicy.COOKIE)) {
-                        Intent copy=new Intent(base); copy.removeExtra(SplashPolicy.COOKIE);
-                        if (key!=null) { Bundle extra=new Bundle(); extra.putBinder(SplashPolicy.COOKIE,key); copy.putExtras(extra); }
-                        running.baseIntent=copy;
-                    }
+                    running.baseIntent=windowIntent(running.baseIntent,(Intent)intent.get(activity),(String)caller.get(activity),
+                            (IBinder)cookie.get(activity),flags.getInt(result),SystemClock.uptimeMillis());
                 }
             });
         } catch (Exception failure) { Log.w("PixelSuiteSplash","Window origin unavailable",failure); }

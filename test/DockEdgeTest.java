@@ -28,6 +28,25 @@ public class DockEdgeTest {
                 }
             }
         }
-        System.out.println("PASS: visual right edge, outward motion, insets and ordered slots in both landscape directions");
+        // Screenshot geometry: 370px between card and display boundary.
+        // A 250px row belongs at 185px from either side of that gap.
+        check(DockEdge.RIGHT.centeredInset(2670,1200,430,165,2300,1005,250,410,118)==60);
+        check(2670-(60+125)-2300==60+125);
+        check(DockEdge.LEFT.centeredInset(2670,1200,370,165,2240,1005,250,410,118)==60);
+        check(DockEdge.BOTTOM.centeredInset(1200,2670,165,430,1005,2300,250,410,118)==60);
+        check(DockEdge.TOP.centeredInset(1200,2670,165,370,1005,2240,250,410,118)==60);
+        // In-place card rotation and full display rotation must use the same
+        // visual-right strip without depending on cutout/nav inset asymmetry.
+        for (DockEdge edge : DockEdge.values()) {
+            int width=edge.vertical()?2670:1200, height=edge.vertical()?1200:2670;
+            int left=edge==DockEdge.LEFT?370:165, right=edge==DockEdge.RIGHT?2300:1005;
+            int top=edge==DockEdge.TOP?370:165, bottom=edge==DockEdge.BOTTOM?2300:1005;
+            check(edge.centeredInset(width,height,left,top,right,bottom,250,410,18)==60);
+            check(edge.centeredInset(width,height,0,0,0,0,250,410,118)==118);
+        }
+        check(DockEdge.RIGHT.centeredInset(2670,1200,430,165,2660,1005,250,410,118)==0);
+        check(DockEdge.RIGHT.centeredInset(2670,1200,430,165,1000,1005,250,410,118)==410);
+        check(DockEdge.RIGHT.centeredInset(2670,1200,430,165,2800,1005,250,410,118)==118);
+        System.out.println("PASS: visual-right direction, midpoint alignment, rotated target geometry, bounded fallback and ordered slots");
     }
 }

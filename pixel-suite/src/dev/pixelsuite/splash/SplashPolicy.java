@@ -6,11 +6,15 @@ final class SplashPolicy {
     static final String ACTION = "dev.pixelmotion.a10.recents.SPLASH_LAYERS_V1";
     static final String COOKIE = ACTION + ".WINDOW";
     static final String STAMP = ACTION + ".TIME";
+    static final String INSET = ACTION + ".INSET";
+    static final String ACCEPTED = ACTION + ".ACCEPTED";
+    static final String TARGET = ACTION + ".TARGET";
     static final int SIZE = 144;
     static final int LIFETIME = 1200;
     private static final int DESKTOP = -100, HOTSEAT = -101, DRAWER_PREDICTION = -102, ALL_APPS = -104;
 
     static boolean fresh(long stamp, long now) { return stamp > 0 && now >= stamp && now - stamp < LIFETIME; }
+    static boolean validInset(float inset) { return !Float.isNaN(inset) && inset >= -1f && inset <= .25f; }
     static boolean launcherApp(int container, int itemType) {
         return itemType == 0 && (container == DESKTOP || container == HOTSEAT || container == ALL_APPS || container == DRAWER_PREDICTION);
     }

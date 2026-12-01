@@ -97,5 +97,5 @@ with tempfile.TemporaryDirectory() as directory:
         path.write_text('package ' + name.rsplit('.', 1)[0] + ';\n' + body, encoding='utf-8')
         paths.append(path)
     subprocess.run([java, '-jar', tools/'ecj.jar', '-8', '-proc:none', '-nowarn', '-d', output,
-                    *paths, source/'WorkspaceMotion.java', here/'WorkspaceMotionTest.java'], check=True)
+                    *paths, source/'WorkspaceMotion.java', source/'WorkspaceSink.java', here/'WorkspaceMotionTest.java'], check=True)
     subprocess.run([java, '-cp', output, 'dev.pixelmotion.a11.motion.WorkspaceMotionTest'], check=True)

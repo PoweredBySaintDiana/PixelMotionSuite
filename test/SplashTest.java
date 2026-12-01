@@ -11,6 +11,8 @@ public final class SplashTest {
         check(SplashPolicy.freshWindow(1,0x200) && !SplashPolicy.freshWindow(3,0) && !SplashPolicy.freshWindow(4,0));
         check(!SplashPolicy.freshWindow(1,0x10) && !SplashPolicy.freshWindow(1,0x40));
         check(!SplashPolicy.fresh(200,100) && !SplashPolicy.fresh(0,100) && !SplashPolicy.fresh(100,1300));
+        check(SplashPolicy.validInset(-.18f) && SplashPolicy.validInset(0));
+        check(!SplashPolicy.validInset(Float.NaN) && !SplashPolicy.validInset(Float.POSITIVE_INFINITY) && !SplashPolicy.validInset(-1.01f));
         check(SplashPolicy.background(new int[]{0,0x20ff0000})==0);
         check(SplashPolicy.background(new int[]{0,0xff1a64df,0xff1a64df,0xffff0000})==0xff1a64df);
         check(SplashPolicy.background(new int[]{0xff000000})==0xff000000);

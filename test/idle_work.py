@@ -123,8 +123,12 @@ fixtures = {
 # The full application build separately checks its real Panel integration.
 panel = (source / 'RecentsDockHost.java').read_text(encoding='utf8')
 block = panel[panel.index('        boolean canPollSelection()'):panel.index('        View newIcon(')]
+finish_start = panel.index('        void iconEntranceFinished()')
+finish_end = panel.index('\n        }', finish_start) + len('\n        }')
+block += panel[finish_start:finish_end]
 fixtures['dev.pixelmotion.a10.recents.PollHost'] = '''import java.util.List;class PollHost extends android.view.View {
-    boolean disposed,settled,routedTouch,pendingRefresh,selectionPollScheduled,selectionPolled,busy;
+    static class Entrance {boolean running;void reset(){running=false;}boolean active(){return running;}}final Entrance iconEntrance=new Entrance();
+    boolean disposed,settled,routedTouch,pendingRefresh,selectionPollScheduled,selectionPolled,busy,returningHome,taskLaunchAnimating;
     VisibleWork selectionVisibility;Object container=new Object();int binds,refreshes;
     static class Metrics {int slots=4;}Metrics metrics=new Metrics();
     final Runnable suggestionsChanged=()->{refreshes++;pendingRefresh=false;};

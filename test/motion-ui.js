@@ -11,6 +11,7 @@ for (const retired of ['recents_card_layout', 'recents_task_shelf']) {
 for (const retained of ['recents_overview_dock', 'recents_float_launch']) {
   assert.ok(settingsPage.includes('data-feature="' + retained + '"'));
 }
+assert.ok(settingsPage.includes('data-feature="motion_open_content_scale"'));
 
 function launch(saved, result) {
   const nodes = new Map();
@@ -22,7 +23,7 @@ function launch(saved, result) {
     });
     return nodes.get(key);
   }
-  const keys = ['motion_page_recoil', 'motion_splash_layers', 'recents_overview_dock', 'aod_restore_earth', 'aod_visibility', 'aod_wallpaper_gain'];
+  const keys = ['motion_page_recoil', 'motion_splash_layers', 'motion_open_content_scale', 'recents_overview_dock', 'aod_restore_earth', 'aod_visibility', 'aod_wallpaper_gain'];
   const document = {
     getElementById: node,
     querySelector(query) {return node(query.match(/"(.*?)"/)[1]);},
@@ -40,6 +41,18 @@ function launch(saved, result) {
 }
 
 const settings = {ambient_status: 'saved', motion_page_recoil: false, shared_preferences_readable: false};
+assert.equal(launch(settings, 'saved').node('motion_open_content_scale').checked, true);
+for (const result of ['saved', 'failed', 'sharing_unavailable']) {
+  const content = launch({...settings, motion_open_content_scale: false, motion_splash_layers: false}, result);
+  assert.equal(content.node('motion_open_content_scale').checked, false);
+  content.node('motion_open_content_scale').checked = true;
+  content.node('motion_open_content_scale').handlers.change.call(content.node('motion_open_content_scale'));
+  assert.equal(content.writes(), 1);
+  assert.equal(content.node('motion_open_content_scale').checked, result === 'saved');
+  assert.equal(content.node('motion_splash_layers').checked, false);
+  assert.equal(content.node('motion_page_recoil').checked, false);
+  if (result === 'saved') assert.match(content.node('snackbar').textContent, /重启桌面后生效/);
+}
 assert.equal(launch({...settings, aod_restore_earth: false}, 'saved').node('aod_wallpaper_gain').disabled, true);
 assert.equal(launch({...settings, aod_restore_earth: true, aod_wallpaper_gain: false}, 'saved').node('aod_wallpaper_gain').checked, false);
 const splash = launch({...settings, motion_splash_layers: false}, 'saved');

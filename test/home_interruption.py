@@ -8,7 +8,8 @@ tools = Path(sys.argv[1]).resolve()
 java = next((tools / 'jre').rglob('java.exe'))
 source = here.parent / 'pixel-suite/src/dev/pixelmotion/a11/motion'
 fixtures = {
-    'android.view.View': 'public class View {public boolean focus;public boolean hasWindowFocus(){return focus;}public Object getWindowToken(){return this;}}',
+    'android.view.ViewParent': 'public interface ViewParent {ViewParent getParent();}',
+    'android.view.View': 'public class View implements ViewParent {public View parent;public View getParent(){return parent;}public boolean focus;public boolean hasWindowFocus(){return focus;}public Object getWindowToken(){return this;}}',
     'android.view.MotionEvent': 'public class MotionEvent {public static final int ACTION_DOWN=0;public int action;public MotionEvent(int a){action=a;}public int getActionMasked(){return action;}}',
     'android.util.FloatProperty': 'public abstract class FloatProperty<T>{public FloatProperty(String name){}public abstract Float get(T target);public abstract void setValue(T target,float value);}',
     'android.animation.Animator': 'public class Animator {}',
@@ -20,9 +21,10 @@ fixtures = {
     }''',
     'de.robv.android.xposed.XC_MethodHook': '''public class XC_MethodHook {
         public static class MethodHookParam {public Object thisObject;public Object[] args;public Object result;
+            public Throwable error;public boolean skip;
             java.util.Map<String,Object> extras=new java.util.HashMap<>();
-            public Object getResult(){return result;}public void setResult(Object r){result=r;}
-            public boolean hasThrowable(){return false;}public Object getObjectExtra(String k){return extras.get(k);}
+            public Object getResult(){return result;}public void setResult(Object r){result=r;skip=true;}
+            public boolean hasThrowable(){return error!=null;}public Object getObjectExtra(String k){return extras.get(k);}
             public void setObjectExtra(String k,Object v){extras.put(k,v);}}
         protected void beforeHookedMethod(MethodHookParam p)throws Throwable{}
         protected void afterHookedMethod(MethodHookParam p)throws Throwable{}
@@ -33,10 +35,13 @@ fixtures = {
         public static XC_MethodHook.MethodHookParam fire(Object o,String name,Class<?>[] types,Object... args)throws Throwable {
             java.lang.reflect.Method m=o.getClass().getMethod(name,types);XC_MethodHook h=hooks.get(m);
             XC_MethodHook.MethodHookParam p=new XC_MethodHook.MethodHookParam();p.thisObject=o;p.args=args;
-            h.beforeHookedMethod(p);h.afterHookedMethod(p);return p;}
+            h.beforeHookedMethod(p);
+            if(!p.skip)try{p.result=m.invoke(o,args);}catch(java.lang.reflect.InvocationTargetException e){p.error=e.getCause();}
+            h.afterHookedMethod(p);return p;}
     }''',
     'dev.pixelmotion.a11.motion.Motion': '''class Motion {
-        static boolean onUiThread(){return true;}static int settled;
+        static final boolean TRACE=false;static boolean ui=true;
+        static boolean onUiThread(){return ui;}static int settled;
         static void log(String message){}
         static void continueWorkspace(Object owner){settled++;}
         static Class<?> load(String name,ClassLoader loader)throws ClassNotFoundException{return loader.loadClass(name);}
@@ -82,6 +87,18 @@ fixtures = {
         public Object mContainer;
         public boolean dispatchTouchEvent(android.view.MotionEvent e){return true;}
         public boolean proxyTouchEvent(android.view.MotionEvent e,boolean fromLauncher){return true;}
+    }''',
+    'com.android.quickstep.AbsSwipeUpHandler': 'public class AbsSwipeUpHandler {public Object mContainer;}',
+    'com.android.quickstep.LauncherSwipeHandlerV2': '''public class LauncherSwipeHandlerV2 extends AbsSwipeUpHandler {
+        public static class LauncherHomeAnimationFactory {
+            public LauncherSwipeHandlerV2 this$0;public boolean playing,fail;
+            public void playAtomicAnimation(float velocity){if(fail)throw new IllegalStateException();playing=true;}
+        }
+        public static class GenericHome extends LauncherHomeAnimationFactory {}
+        public static class FloatingHome extends LauncherHomeAnimationFactory {public Object mSiblingAnimation;}
+    }''',
+    'com.android.quickstep.LauncherSwipeHandlerV2$3': '''public class LauncherSwipeHandlerV2$3 extends LauncherSwipeHandlerV2.FloatingHome {
+        public android.view.View val$workspaceView;
     }''',
     'com.android.launcher3.anim.AnimatedPropertySetter': 'public class AnimatedPropertySetter {public android.animation.AnimatorSet mAnim=new android.animation.AnimatorSet();}',
     'com.android.launcher3.anim.PendingAnimation': 'public class PendingAnimation extends AnimatedPropertySetter {}',

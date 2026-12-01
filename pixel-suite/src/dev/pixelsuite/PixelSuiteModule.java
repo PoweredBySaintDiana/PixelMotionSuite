@@ -19,6 +19,7 @@ public final class PixelSuiteModule implements IXposedHookLoadPackage {
         if (LAUNCHER.equals(pkg.packageName) && LAUNCHER.equals(pkg.processName)) {
             if (FeatureConfig.enabled(FeatureConfig.SPLASH_LAYERS, true)) HomeSplash.install(pkg.classLoader);
             if (FeatureConfig.enabled(FeatureConfig.MOTION_ICON, true)
+                    || FeatureConfig.enabled(FeatureConfig.MOTION_CONTENT_SCALE, true)
                     || FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true)
                     || FeatureConfig.enabled(FeatureConfig.MOTION_PAGE, true)) {
                 new Motion().handleLoadPackage(pkg);

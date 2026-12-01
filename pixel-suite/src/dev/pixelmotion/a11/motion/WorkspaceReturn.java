@@ -2,6 +2,7 @@ package dev.pixelmotion.a11.motion;
 
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewParent;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import java.lang.reflect.Field;
@@ -9,6 +10,45 @@ import java.lang.reflect.Method;
 
 /** Leaves the launch offset raised until a committed return or a desktop touch. */
 final class WorkspaceReturn {
+    interface Sink { void start(Object owner, float velocity, boolean dockTarget) throws Throwable; }
+
+    /** All committed HOME factories reveal the desktop, including those without a target icon. */
+    static void installHomeAnimation(ClassLoader loader, Sink sink) throws ReflectiveOperationException {
+        Class<?> factory = Motion.load("com.android.quickstep.LauncherSwipeHandlerV2$LauncherHomeAnimationFactory", loader);
+        Class<?> handler = Motion.load("com.android.quickstep.LauncherSwipeHandlerV2", loader);
+        Class<?> launcher = Motion.load("com.android.launcher3.Launcher", loader);
+        Field swipe = Motion.field(factory, "this$0");
+        Field container = Motion.field(Motion.load("com.android.quickstep.AbsSwipeUpHandler", loader), "mContainer");
+        Class<?> iconFactory = Motion.load("com.android.quickstep.LauncherSwipeHandlerV2$3", loader);
+        Field targetView = Motion.field(iconFactory, "val$workspaceView");
+        Field hotseat = Motion.field(launcher, "mHotseat");
+        XposedBridge.hookMethod(Motion.method(factory, "playAtomicAnimation", float.class), new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) throws Throwable {
+                if (!Motion.onUiThread() || p.hasThrowable()) return;
+                Object gesture = swipe.get(p.thisObject);
+                Object activity = handler.isInstance(gesture) ? container.get(gesture) : null;
+                if (!launcher.isInstance(activity)) return;
+                float velocity = ((Number) p.args[0]).floatValue();
+                try {
+                    Object target = iconFactory.isInstance(p.thisObject) ? targetView.get(p.thisObject) : null;
+                    Object dock = hotseat.get(activity);
+                    boolean dockTarget = target instanceof View && dock instanceof View
+                            && isInside((View) target, (View) dock);
+                    sink.start(activity, velocity, dockTarget);
+                    if (Motion.TRACE) Motion.log("Committed workspace return factory=" + p.thisObject.getClass().getSimpleName()
+                            + " dockTarget=" + dockTarget);
+                } catch (Throwable error) { Motion.log("Workspace home sink skipped: " + error); }
+            }
+        });
+    }
+
+    private static boolean isInside(View target, View ancestor) {
+        for (ViewParent parent = target.getParent(); parent instanceof View; parent = parent.getParent()) {
+            if (parent == ancestor) return true;
+        }
+        return false;
+    }
+
     static void install(ClassLoader loader) throws ReflectiveOperationException {
         Class<?> launcher = Motion.load("com.android.launcher3.Launcher", loader);
         Class<?> layer = Motion.load("com.android.launcher3.views.BaseDragLayer", loader);

@@ -23,6 +23,17 @@ public final class WorkspaceMotionTest {
     private static ValueAnimator first() { return (ValueAnimator) AnimatorSet.latest.children.get(0); }
 
     public static void main(String[] args) throws Exception {
+        for(float density:new float[]{1f,2f,3f,4f}){
+            float last=0;
+            for(float speed:new float[]{0f,1f,3f,6f,12f,22f}){
+                float base=60*density*(.2f+.9f*speed/22);
+                float dock=WorkspaceSink.dockDistance(base,density,true);
+                near(WorkspaceSink.dockDistance(base,density,false),base);
+                check(dock>=base*1.35f+10*density-.001f);
+                check(dock>=base*1.8f-.001f && dock>last);
+                last=dock;
+            }
+        }
         WorkspaceMotion.install();
         Context context = new Context();
         WorkspaceMotion motion = new WorkspaceMotion(WorkspaceMotionTest.class.getClassLoader());
@@ -97,6 +108,13 @@ public final class WorkspaceMotionTest {
         near(view.y, 47f);
         check(!motion.raised() && clips[0] == 0);
 
+        // A generic HOME return finishes before desktop focus arrives. Late recovery
+        // must neither seed a second descent nor create another animator.
+        AnimatorSet completed = AnimatorSet.latest;
+        motion.settle(context);
+        near(view.y, 47f);
+        check(AnimatorSet.latest == completed && !motion.active() && clips[0] == 0);
+
         // A stronger release has a different starting distance, not the fixed launch lift.
         motion.animate(context, Arrays.asList(view), Arrays.asList(90f), Arrays.asList(0L), true, acquire, release);
         AnimatorSet.latest.end();
@@ -137,6 +155,25 @@ public final class WorkspaceMotionTest {
         check(clips[0] == 0);
         view.setTranslationY(71f);
         near(view.y, 71f);
+        // A slow return to Hotseat must visibly exceed the combined page +
+        // strongest child-row motion, including after a completed app opening.
+        View page=new View(),dock=new View(),row=new View();
+        float base=36f,boost=WorkspaceSink.dockDistance(base,3,true);
+        motion.animate(context,Arrays.asList(page,dock,row),Arrays.asList(base,base*1.45f,base*.35f),
+                Arrays.asList(0L,15L,0L),true,acquire,release);
+        AnimatorSet.latest.end();
+        motion.returnToHome(context,Arrays.asList(page,dock,row),Arrays.asList(base,boost,base*.35f),
+                Arrays.asList(0L,15L,0L),acquire,release);
+        near(page.y,-base);near(row.y,-base*.35f);near(dock.y,-boost);
+        check(Math.abs(dock.y)>=Math.abs(page.y+row.y)+30f-.001f);
+        for(android.animation.Animator a:AnimatorSet.latest.children)((ValueAnimator)a).sample(100);
+        check(Math.abs(dock.y)>Math.abs(page.y+row.y));
+        float pageBefore=page.y,dockBefore=dock.y,rowBefore=row.y;
+        motion.returnToHome(context,Arrays.asList(page,dock,row),Arrays.asList(base,base,base*.35f),
+                Arrays.asList(0L,15L,0L),acquire,release);
+        near(page.y,pageBefore);near(dock.y,dockBefore);near(row.y,rowBefore);
+        AnimatorSet.latest.end();near(page.y,0);near(dock.y,0);near(row.y,0);
+        check(clips[0]==0 && !motion.raised());
         System.out.println("PASS: " + checks + " workspace interruption, native layout, page replacement and cleanup assertions");
     }
 }

@@ -7,6 +7,7 @@ import android.animation.ValueAnimator;
 import android.view.View;
 import android.view.ViewParent;
 import android.view.animation.LinearInterpolator;
+import android.view.animation.Interpolator;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import java.lang.ref.WeakReference;
@@ -27,6 +28,19 @@ final class DockRevealTail {
     private static long nextClock;
 
     private DockRevealTail() { }
+
+    /** Spread the native spring's visible travel across its 450ms clock. */
+    static void retimeCard(ValueAnimator animation) {
+        Spring spring = SPRINGS.get(animation);
+        if (spring == null || !spring.usable()) return;
+        if (spring.playback == null) spring.playback = CardEntryPhase.forCurve(new Interpolator() {
+            @Override public float getInterpolation(float input) { return 1f - spring.nativeRemaining(input); }
+        });
+        if (spring.playback == null) return;
+        animation.setInterpolator(spring.playback);
+        // Clock.remaining() must use the same phase when the finger hands the
+        // Dock to this spring, including a cancelled clock's remaining segment.
+    }
 
     static void install(ClassLoader loader) throws Throwable {
         if (installed) return;
@@ -187,7 +201,7 @@ final class DockRevealTail {
             Session session = owner == null ? null : SESSIONS.get(owner);
             if (owner != null && (session == null || !session.matches(recents))) return false;
             ValueAnimator animation = ValueAnimator.ofFloat(0f, 1f);
-            animation.setDuration(300L);
+            animation.setDuration(450L);
             animation.setInterpolator(new LinearInterpolator());
             clock = new Clock(recents, animation, "fallback", session, true);
         }
@@ -287,6 +301,7 @@ final class DockRevealTail {
     /** Immutable physical coefficients; animator duration is a separate clock. */
     private static final class Spring {
         final double a, b, beta, gamma, physicalDuration, start, end;
+        CardEntryPhase playback;
         Spring(Object builder) throws Throwable {
             a = ((Number) Reflect.get(builder, "a")).doubleValue();
             b = ((Number) Reflect.get(builder, "b")).doubleValue();
@@ -304,6 +319,9 @@ final class DockRevealTail {
         }
         float remaining(float raw) {
             if (raw >= 1f) return 0f; // native success listener writes mEndValue
+            return nativeRemaining(playback == null ? raw : playback.getInterpolation(raw));
+        }
+        float nativeRemaining(float raw) {
             double time = physicalDuration * clamp(raw);
             double angle = gamma * time;
             return (float) (Math.exp(-beta * time / 2)
@@ -351,7 +369,7 @@ final class DockRevealTail {
                         || !session.matches(view) || !hasRecentsIntent(owner)) return false;
             } else if (owner != null || cancelled) return false;
             if (!ended && !cancelled) sample(animation);
-            // StateManager returns this animator before its caller sets 300ms
+            // StateManager returns this animator before its caller sets duration
             // and starts it. Listening now preserves the complete entry curve.
             return duration > 0L && playTime < duration && (!cancelled || cancelledForRecents);
         }
@@ -532,7 +550,7 @@ final class DockRevealTail {
             attached.removeListener(this);
             fromY = panel.get().revealOffset;
             continuation = ValueAnimator.ofFloat(0f, 1f);
-            continuation.setDuration(300L);
+            continuation.setDuration(450L);
             continuation.setInterpolator(new LinearInterpolator());
             continuation.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
                 @Override public void onAnimationUpdate(ValueAnimator animation) {
@@ -546,7 +564,7 @@ final class DockRevealTail {
                 @Override public void onAnimationCancel(Animator animation) { cancelled = true; }
                 @Override public void onAnimationEnd(Animator animation) { if (!cancelled) finish(); }
             });
-            if (RecentsMotion.TRACE) log("late clock fallback fromY=" + fromY + " raw=" + fromRaw + " duration=300");
+            if (RecentsMotion.TRACE) log("late clock fallback fromY=" + fromY + " raw=" + fromRaw + " duration=450");
             continuation.start();
         }
 

@@ -93,7 +93,7 @@
         message(result === 'sharing_unavailable' ? '未能保存：模块共享设置服务不可用' : '保存失败，请重试');
       } else {
         updateDependencies();
-        message('设置已保存');
+        message(key === 'motion_open_content_scale' ? '设置已保存，重启桌面后生效' : '设置已保存');
       }
     });
   }

@@ -52,6 +52,7 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
         OverviewDock.install(loader);
         DockLaunch.install(loader);
         DockRevealTail.install(loader);
+        RecentsEntryTiming.install(loader);
         if (FeatureConfig.enabled(FeatureConfig.RECENTS_LAYOUT, true))
             OverviewLayout.install(loader);
         if (FeatureConfig.enabled(FeatureConfig.RECENTS_SHELF, true))
@@ -147,8 +148,20 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
                 update(p.thisObject);
             }
         });
+        // AnimatedFloat stops issuing shift callbacks at its normalized limit.
+        // Keep a held portrait dock following real touch travel beyond that limit.
+        Class<?> swipeLogic = Class.forName("com.android.quickstep.SwipeUpAnimationLogic", false, loader);
+        XposedBridge.hookMethod(Reflect.method(swipeLogic, "updateDisplacement", float.class), new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (!p.hasThrowable() && Looper.myLooper() == Looper.getMainLooper()
+                        && handler.isInstance(p.thisObject)) RecentsDockHost.onAppFingerProgress(p.thisObject);
+            }
+        });
         XposedBridge.hookMethod(Reflect.method(handler, "onGestureEnded",
                 float.class, android.graphics.PointF.class, boolean.class), new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                RecentsDockHost.onAppFingerReleaseStart(p.thisObject);
+            }
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 RecentsDockHost.onAppFingerReleased(p.thisObject);
             }
@@ -166,6 +179,9 @@ public final class RecentsMotion implements IXposedHookLoadPackage {
         });
         XposedBridge.hookMethod(Reflect.method(homeController, "onDragEnd", float.class),
                 new XC_MethodHook() {
+            @Override protected void beforeHookedMethod(MethodHookParam p) {
+                RecentsDockHost.onHomeFingerReleaseStart(p.thisObject);
+            }
             @Override protected void afterHookedMethod(MethodHookParam p) {
                 RecentsDockHost.onHomeFingerReleased(p.thisObject);
             }

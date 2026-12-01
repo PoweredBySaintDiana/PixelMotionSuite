@@ -100,6 +100,27 @@ public final class IdleWorkTest {
         host.selectionVisibilityChanged();
         check(Handler.size() == 0);
 
+        // Provider updates cannot start a reel replacement while icons are
+        // still flying. Successful release completion resumes the same cadence.
+        PollHost flying = new PollHost(context);
+        flying.selectionVisibility.start(); flying.settled = true;
+        flying.iconEntrance.running = true;
+        int requests = DockSuggestions.requests;
+        flying.pendingRefresh = true;
+        flying.selectionVisibilityChanged(); flying.scheduleSelectionPoll(); Handler.flush();
+        check(DockSuggestions.requests == requests && Handler.size() == 0 && flying.pendingRefresh);
+        flying.iconEntrance.running = false;
+        flying.iconEntranceFinished(); Handler.flush();
+        check(flying.refreshes == 1 && DockSuggestions.requests == requests + 1);
+        DockSuggestions.deliver(); check(flying.binds == 1);
+        Handler.advance(1999); check(DockSuggestions.requests == requests + 1);
+        Handler.advance(1); check(DockSuggestions.requests == requests + 2);
+        flying.iconEntrance.running = true;
+        DockSuggestions.deliver(); check(flying.binds == 1 && flying.pendingRefresh);
+        flying.disposed = true; flying.selectionVisibility.stop(); flying.stopSelectionPoll();
+        flying.iconEntrance.running = false; flying.iconEntranceFinished();
+        check(Handler.size() == 0 && context.receivers.isEmpty());
+
         ExitTaskbarDeferral.install(IdleWorkTest.class.getClassLoader());
         OverviewDock.Launcher launcher = OverviewDock.current;
         TaskbarManagerImpl manager = new TaskbarManagerImpl();

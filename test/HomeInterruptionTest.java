@@ -12,6 +12,7 @@ import com.android.launcher3.views.FloatingIconView$$ExternalSyntheticLambda4;
 import com.android.launcher3.views.ListenerView;
 import com.android.launcher3.statemanager.BaseState;
 import com.android.quickstep.util.ScalingWorkspaceRevealAnim;
+import com.android.quickstep.LauncherSwipeHandlerV2;
 import de.robv.android.xposed.XposedBridge;
 
 public final class HomeInterruptionTest {
@@ -31,8 +32,9 @@ public final class HomeInterruptionTest {
     }
 
     private static Object touch(ListenerView listener, int action) throws Throwable {
-        return XposedBridge.fire(listener, "onControllerInterceptTouchEvent",
-                new Class<?>[]{MotionEvent.class}, new MotionEvent(action)).getResult();
+        de.robv.android.xposed.XC_MethodHook.MethodHookParam call = XposedBridge.fire(listener, "onControllerInterceptTouchEvent",
+                new Class<?>[]{MotionEvent.class}, new MotionEvent(action));
+        return call.skip ? call.getResult() : null;
     }
 
     public static void main(String[] args) throws Throwable {
@@ -100,6 +102,64 @@ public final class HomeInterruptionTest {
         check((Float) reveal.get(launcher.mWorkspace) == .8f);
 
         WorkspaceReturn.install(HomeInterruptionTest.class.getClassLoader());
+        int[] starts = {0};
+        float[] speed = {0};
+        boolean[] dockTarget = {false};
+        LauncherSwipeHandlerV2 swipe = new LauncherSwipeHandlerV2();
+        swipe.mContainer = launcher;
+        WorkspaceReturn.installHomeAnimation(HomeInterruptionTest.class.getClassLoader(), (activity, velocity, target) -> {
+            check(activity == launcher);
+            starts[0]++; speed[0] = velocity;
+            dockTarget[0] = target;
+        });
+        LauncherSwipeHandlerV2.GenericHome generic = new LauncherSwipeHandlerV2.GenericHome();
+        generic.this$0 = swipe;
+        // Drawer and app-to-app navigation can return without a desktop icon/sibling spring.
+        // Start restoring at the same committed HOME event as an icon return, before focus returns.
+        launcher.layer.focus = false;
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -6f);
+        check(generic.playing && starts[0] == 1 && speed[0] == -6f);
+        check(!dockTarget[0]);
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -18f);
+        check(starts[0] == 2 && speed[0] == -18f);
+        LauncherSwipeHandlerV2.FloatingHome floating = new LauncherSwipeHandlerV2.FloatingHome();
+        floating.this$0 = swipe;
+        XposedBridge.fire(floating, "playAtomicAnimation", new Class<?>[]{float.class}, -10f);
+        check(starts[0] == 3 && speed[0] == -10f);
+        check(!dockTarget[0]);
+        // Use the current HOME target, regardless of where the old app launch
+        // originated. Nested Hotseat icon containers are common on Launcher 907.
+        com.android.quickstep.LauncherSwipeHandlerV2$3 iconReturn=new com.android.quickstep.LauncherSwipeHandlerV2$3();
+        iconReturn.this$0=swipe;
+        android.view.View row=new android.view.View();row.parent=launcher.mHotseat;
+        android.view.View targetIcon=new android.view.View();targetIcon.parent=row;iconReturn.val$workspaceView=targetIcon;
+        XposedBridge.fire(iconReturn,"playAtomicAnimation",new Class<?>[]{float.class},-2f);
+        check(dockTarget[0] && speed[0]==-2f);
+        targetIcon.parent=launcher.mWorkspace;
+        XposedBridge.fire(iconReturn,"playAtomicAnimation",new Class<?>[]{float.class},-14f);
+        check(!dockTarget[0] && speed[0]==-14f);
+        targetIcon.parent=null;
+        XposedBridge.fire(iconReturn,"playAtomicAnimation",new Class<?>[]{float.class},-4f);
+        check(!dockTarget[0]);
+        iconReturn.val$workspaceView=null;
+        XposedBridge.fire(iconReturn,"playAtomicAnimation",new Class<?>[]{float.class},-4f);
+        check(!dockTarget[0]);
+        XposedBridge.fire(generic,"playAtomicAnimation",new Class<?>[]{float.class},-8f);
+        check(!dockTarget[0]);
+        int completedStarts=starts[0];
+        swipe.mContainer = null;
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -6f);
+        swipe.mContainer = new Object();
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -6f);
+        check(starts[0] == completedStarts);
+        swipe.mContainer = launcher;
+        Motion.ui = false;
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -6f);
+        check(starts[0] == completedStarts);
+        Motion.ui = true;
+        generic.fail = true;
+        XposedBridge.fire(generic, "playAtomicAnimation", new Class<?>[]{float.class}, -6f);
+        check(starts[0] == completedStarts);
         int settled = Motion.settled;
         launcher.mStateManager.mState = LauncherState.NORMAL;
         launcher.layer.focus = false;
@@ -130,6 +190,6 @@ public final class HomeInterruptionTest {
         XposedBridge.fire(launcher, "onWindowFocusChanged", new Class<?>[]{boolean.class}, true);
         XposedBridge.fire(launcher.layer, "proxyTouchEvent", new Class<?>[]{MotionEvent.class, boolean.class}, new MotionEvent(0), true);
         check(Motion.settled == settled);
-        System.out.println("PASS: " + checks + " closing touch, gesture preparation, focus fallback and scale ownership assertions");
+        System.out.println("PASS: " + checks + " committed icon/generic home, closing touch, gesture preparation, focus fallback and scale ownership assertions");
     }
 }
