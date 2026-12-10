@@ -82,15 +82,16 @@
       <div class="subsection-heading"><div><p class="section-kicker">SYSTEM APPEARANCE</p><h3>系统外观</h3></div></div>
       <div class="settings-list">
         <div class="setting-row">
-          <div class="setting-copy"><h3>统一系统圆角</h3><p>通知、控制面板、系统对话框和多任务卡片采用所选半径，默认 8dp。关闭后恢复系统值。</p></div>
+          <div class="setting-copy"><h3>统一系统圆角</h3><p>通知、磁贴、亮度条、音量面板和多任务使用系统圆角半径。桌面图标与底部搜索栏使用桌面图标圆角半径。关闭后恢复系统值。</p></div>
           <label class="mdui-switch switch-control"><input type="checkbox" data-feature="system_classic_rounding" aria-label="统一系统圆角"><i class="mdui-switch-icon"></i></label>
         </div>
         <div class="setting-row" id="corner-radius-row">
-          <div class="setting-copy"><label class="slider-title" for="corner-radius">圆角半径</label><p>数值越小，边角越接近直角。修改后点击“重启两者”生效。</p></div>
-          <select id="corner-radius" aria-label="圆角半径">
-            <option value="2">2 dp</option><option value="4">4 dp</option><option value="8" selected>8 dp（默认）</option>
-            <option value="12">12 dp</option><option value="20">20 dp</option><option value="32">32 dp</option>
-          </select>
+          <div class="setting-copy"><label class="slider-title" for="corner-radius">系统圆角半径（dp）</label><p>默认 8 dp，输入 0 使用直角。修改后点击“重启两者”生效。</p></div>
+          <input class="corner-radius-input" id="corner-radius" type="number" min="0" max="8388607" step="1" value="8">
+        </div>
+        <div class="setting-row" id="launcher-icon-radius-row">
+          <div class="setting-copy"><label class="slider-title" for="launcher-icon-radius">桌面图标圆角半径（dp）</label><p id="launcher-icon-radius-help">适用于桌面、Dock 和应用抽屉的图标，以及桌面底部搜索栏。输入 0 使用直角。修改后点击“重启桌面”生效。</p></div>
+          <input class="corner-radius-input" id="launcher-icon-radius" type="number" min="0" max="8388607" step="1" value="8" aria-describedby="launcher-icon-radius-help">
         </div>
         <div class="setting-row">
           <div class="setting-copy"><h3>固定谷歌蓝配色</h3><p>控件采用谷歌蓝强调色，浅色背景为白色，深色背景为中性黑灰色；不再随壁纸取色。关闭后恢复系统动态配色。</p></div>
@@ -105,7 +106,7 @@
           </div>
         </form>
       </div>
-      <div class="restart-note"><i class="mdui-icon material-icons" aria-hidden="true">info_outline</i><span>桌面设置保存后重启 Pixel 启动器；返回箭头、状态栏和固定配色需重启系统界面；导航条与圆角设置需两者一起重启。已打开的系统对话框需重新打开。</span></div>
+      <div class="restart-note"><i class="mdui-icon material-icons" aria-hidden="true">info_outline</i><span>桌面设置保存后重启 Pixel 启动器。返回箭头、状态栏和固定配色需重启系统界面。导航条和系统圆角设置需两者一起重启。已打开的系统对话框需重新打开。</span></div>
       <div class="restart-actions" aria-label="应用桌面设置">
         <button type="button" class="mdui-btn restart-button" data-restart="launcher">重启桌面</button>
         <button type="button" class="mdui-btn restart-button" data-restart="systemui">重启系统界面</button>

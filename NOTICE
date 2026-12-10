@@ -3,6 +3,11 @@ Pixel Motion Suite
 Original project code is licensed under the Apache License, Version 2.0.
 The following third-party works retain their respective licenses.
 
+Capsule G2 corner profile (Android Path port)
+Copyright 2025 Kyant. Apache License, Version 2.0.
+Source: https://github.com/Kyant0/Capsule/tree/830975a0515e94444c59cf5dccaf35909a1c0f50/capsule/src/main/java/com/kyant/capsule
+License: pixel-suite/assets/LICENSE-Capsule.txt
+
 Android 11 Launcher3 wallpaper depth animation (adaptation)
 Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
 The opening wallpaper animator adapts the 450 ms ObjectAnimator/default curve

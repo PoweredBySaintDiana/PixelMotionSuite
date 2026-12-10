@@ -93,7 +93,10 @@ public final class SystemUiHook implements IXposedHookLoadPackage {
                 // Once recognized, never fall through to CustomTile's service-launch path.
                 try {
                     switch (action) {
-                        case OPEN: controller.openMenu(); p.setResult(null); break;
+                        case OPEN:
+                            controller.openMenu(p.args.length == 0 ? null : p.args[0]);
+                            p.setResult(null);
+                            break;
                         case STATE: controller.renderState(p.args[0]); p.setResult(null); break;
                         case LABEL: p.setResult(controller.tileLabel()); break;
                         case INTENT: p.setResult(null); break;
@@ -174,6 +177,28 @@ public final class SystemUiHook implements IXposedHookLoadPackage {
             }
             return dialog;
         }
+    }
+
+    static void showMenu(AlertDialog dialog, Object source) {
+        Object animator = field(dialog, "mDialogTransitionAnimator");
+        if (source != null && animator != null) {
+            try {
+                Class<?> expandable = loader.loadClass("com.android.systemui.animation.Expandable");
+                if (expandable.isInstance(source)) {
+                    Class<?> cujType = loader.loadClass("com.android.systemui.animation.DialogCuj");
+                    // CUJ_SHADE_DIALOG_OPEN, shared with the built-in Internet tile.
+                    Object cuj = cujType.getConstructor(int.class, String.class)
+                            .newInstance(58, "pixel_network_mode");
+                    Object controller = expandable.getMethod("dialogTransitionController", cujType)
+                            .invoke(source, cuj);
+                    if (controller != null && Boolean.TRUE.equals(
+                            XposedHelpers.callMethod(animator, "show", dialog, controller, true))) return;
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                log(error);
+            }
+        }
+        if (!dialog.isShowing()) dialog.show();
     }
 
     /** A native tintable bitmap keeps the indication visible in icon-only compact tiles. */

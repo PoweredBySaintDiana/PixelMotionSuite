@@ -16,6 +16,7 @@ with tempfile.TemporaryDirectory() as folder:
     stubs=[p for p in stubs if p.name!='XposedBridge.java']
     stubs += [repo/'test/recording/de/robv/android/xposed/XposedBridge.java']
     sources += [repo/'pixel-suite/src/dev/pixelsuite/FeatureConfig.java',repo/'pixel-suite/src/dev/pixelsuite/back/LegacySupport.java']
+    sources += [repo/'pixel-suite/src/dev/pixelsuite/status'/f'{name}.java' for name in ('StatusIconAssets','LegacyGraphics')]
     sources += [repo/'test/InlineSmartspaceDeviceTest.java',repo/'test/RTileIconsDeviceTest.java',repo/'test/TilePanelDeviceTest.java']
     subprocess.run([java,'-jar',tools/'ecj.jar','-8','-proc:none','-nowarn','-cp',tools/'platform-35/android.jar','-d',classes,
                     repo/'test/ClockAssetsDeviceTest.java',*sources,*stubs],check=True)

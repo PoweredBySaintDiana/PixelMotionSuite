@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="dev.pixelmotion.a10.recents"
-    android:versionCode="161"
-    android:versionName="2.5">
+    android:versionCode="176"
+    android:versionName="2.6">
     <permission android:name="dev.pixelmotion.a10.recents.permission.AOD_CONTROL" android:protectionLevel="signature" />
     <uses-permission android:name="dev.pixelmotion.a10.recents.permission.AOD_CONTROL" />
     <queries>
@@ -37,7 +37,7 @@
         <provider android:name="dev.pixelmotion.a10.recents.DockSelectionProvider"
             android:authorities="dev.pixelmotion.a10.recents.selection" android:exported="true"
             android:grantUriPermissions="false" />
-        <service android:name="dev.pixelsuite.network.NetworkTileService" android:label="缂冩垹绮跺Ο鈥崇础"
+        <service android:name="dev.pixelsuite.network.NetworkTileService" android:label="@string/network_tile_label"
             android:icon="@drawable/pixel_network" android:exported="true"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>

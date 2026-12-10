@@ -1,8 +1,8 @@
 # Classic appearance foundation
 
 User-selected defaults: **8dp** software surface radius, Google blue accents,
-white light surfaces, neutral black/gray dark surfaces. Available radii are
-2, 4, 8, 12, 20 and 32dp. Rounding and palette have independent default-on switches
+white light surfaces, neutral black/gray dark surfaces. Enter a nonnegative
+whole number in dp. Set 0 for square corners. Rounding and palette have independent default-on switches
 under the settings page's system appearance group. This is the appearance
 foundation for the forthcoming Android 10 shade port; it does not replace the
 Android 17 shade layout or transplant the notification engine.
@@ -17,6 +17,22 @@ outline read the same main radius. Small nested notification corners remain
 existing interpolation to the physical fullscreen window radius remains native.
 Physical screen corner resources, navigation insets, icon masks, circle-shaped
 controls and shadow dimensions are not targets.
+
+Positive notification radii use the Capsule G2 profile port in `CapsulePath`.
+The port preserves the native layer bounds, paint, stroke, and animated top and
+bottom radii. `NotificationCorners` changes the native background layer paths
+as they are built, including where those layers supply a ripple mask. The
+notification outline and content clip use the same curve with their native
+clipping bounds. The notification shade's outer background and clipping path,
+QS tile shapes and dialog backgrounds, and the Launcher task thumbnail, title
+and task menu also use the Capsule curve. During a swipe from an app, the live
+surface uses the compositor's radius-based clipping. When the swipe settles
+in overview and Quickstep has a snapshot, Launcher swaps to the snapshot
+with the smooth thumbnail outline.
+
+The workspace, Dock and app drawer icon masks and the hotseat search bar
+share the Launcher icon radius setting. It inherits the system radius until
+a separate Launcher icon radius is saved.
 
 SystemUI's normal `ThemeOverlayController.newFabricatedOverlay("neutral")`
 additionally receives framework dialog-radius resources. This lets processes

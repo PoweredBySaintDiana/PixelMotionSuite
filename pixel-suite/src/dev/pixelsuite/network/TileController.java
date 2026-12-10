@@ -112,13 +112,16 @@ final class TileController {
         SystemUiHook.setField(state, "expandedAccessibilityClassName", Button.class.getName());
     }
 
-    void openMenu() {
-        MAIN.post(() -> withUnlocked(() -> {
-            if (destroyed || menuLoading || (menu != null && menu.isShowing())) return;
-            if (!owner) { toast("仅主用户可修改蜂窝网络模式"); return; }
-            if (busy) { toast("正在切换，请稍候"); return; }
-            loadMenu(selectedSubId);
-        }));
+    void openMenu(Object expandable) {
+        MAIN.post(() -> {
+            Object source = isLocked() ? null : expandable;
+            withUnlocked(() -> {
+                if (destroyed || menuLoading || (menu != null && menu.isShowing())) return;
+                if (!owner) { toast("仅主用户可修改蜂窝网络模式"); return; }
+                if (busy) { toast("正在切换，请稍候"); return; }
+                loadMenu(selectedSubId, source);
+            });
+        });
     }
 
     private TelephonyRepository repo() {
@@ -169,6 +172,10 @@ final class TileController {
     }
 
     private void loadMenu(int preferred) {
+        loadMenu(preferred, null);
+    }
+
+    private void loadMenu(int preferred, Object source) {
         if (destroyed) return;
         menuLoading = true;
         int request = ++menuRequest;
@@ -186,7 +193,7 @@ final class TileController {
                     hasSim = id >= 0; allowedLabel = snapshot == null ? "" : snapshot.label();
                     WORKER.execute(() -> { if (!destroyed && monitor != null) monitor.select(selectedSubId); });
                     refreshTile();
-                    try { showMenu(sims, snapshot); }
+                    try { showMenu(sims, snapshot, source); }
                     catch (Throwable error) { SystemUiHook.log(error); toast("无法打开菜单，请查看 LSPosed 日志"); }
                 });
             } catch (Throwable error) {
@@ -198,7 +205,7 @@ final class TileController {
         });
     }
 
-    private void showMenu(List<TelephonyRepository.SimInfo> sims, TelephonyRepository.Snapshot snapshot) {
+    private void showMenu(List<TelephonyRepository.SimInfo> sims, TelephonyRepository.Snapshot snapshot, Object source) {
         if (menu == null || !menu.isShowing()) {
             menu = SystemUiHook.newDialog(context);
             menuHost = new LinearLayout(context);
@@ -250,7 +257,7 @@ final class TileController {
             text(body, "5G/4G 保留 LTE，兼容 NSA。仅 5G 需要 SA，可能无服务。仅 3G 在退网地区可能无服务。\n这里显示允许制式；实际连接受运营商和信号影响。");
         }
         menuHost.removeAllViews(); menuHost.addView(scroll);
-        if (!menu.isShowing()) menu.show();
+        if (!menu.isShowing()) SystemUiHook.showMenu(menu, source);
     }
 
     private void chooseMode(int subId, NetworkModes.Mode mode) {

@@ -1,6 +1,9 @@
 package dev.pixelsuite.clock;
 
 import android.text.TextUtils;
+import android.app.ActivityManager;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.util.TypedValue;
 import android.view.*;
 import android.widget.*;
@@ -9,6 +12,9 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.*;
 import java.util.*;
 import java.util.regex.Pattern;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneId;
 
 /** Consume native lockscreen targets at binding, before their cards are laid out. */
 final class InlineSmartspace {
@@ -34,20 +40,98 @@ final class InlineSmartspace {
     private static final Pattern TOMORROW_SENTENCE_START = Pattern.compile("^明[天日](?=[\\p{IsHan}])");
     static final class Summary {
         final String weather,device;
-        Summary(String weather,String device){this.weather=weather;this.device=device;}
+        final LocalDate morningDate;
+        Summary(String weather,String device,LocalDate morningDate){
+            this.weather=weather;this.device=device;this.morningDate=morningDate;
+        }
+        Summary forDate(LocalDate date) {
+            if (morningDate==null || morningDate.equals(date)) return this;
+            return new Summary("",device,null);
+        }
         String text(){return join(weather,device);}
     }
     static final class Update {
-        final List<?> targets;final Summary summary;
-        Update(List<?> targets,Summary summary){this.targets=targets;this.summary=summary;}
+        final List<?> targets;
+        final String today,tomorrow,device;
+        final LocalDate eveningDate;
+        Update(List<?> targets,String today,String tomorrow,String device,LocalDate eveningDate){
+            this.targets=targets;this.today=today;this.tomorrow=tomorrow;this.device=device;this.eveningDate=eveningDate;
+        }
     }
+
+    /** Remember the daily forecast for this foreground user's current date. */
+    static final class DailyForecast {
+        private final SharedPreferences storage;
+        private LocalDate date;
+        private int user;
+        private String morning="";
+        private boolean eveningStarted;
+
+        DailyForecast(SharedPreferences storage) {
+            this.storage=storage;
+        }
+
+        private void selectDay(int currentUser,LocalDate today) {
+            if (today.equals(date) && user==currentUser) return;
+            date=today;
+            user=currentUser;
+            boolean savedDay=storage!=null && storage.getInt("user",-1)==user
+                    && storage.getLong("day",Long.MIN_VALUE)==date.toEpochDay();
+            eveningStarted=savedDay && storage.getBoolean("evening_started",false);
+            morning=savedDay && !eveningStarted ? storage.getString("morning","") : "";
+        }
+
+        private void save() {
+            if (storage==null) return;
+            storage.edit().putInt("user",user).putLong("day",date.toEpochDay())
+                    .putBoolean("evening_started",eveningStarted)
+                    .putString("morning",morning).apply();
+        }
+
+        Summary restore(int currentUser,LocalDate today) {
+            selectDay(currentUser,today);
+            return new Summary(morning,"",today);
+        }
+
+        Summary update(Update update,int currentUser,LocalDate today) {
+            selectDay(currentUser,today);
+            boolean startsEvening=!eveningStarted && !update.tomorrow.isEmpty() && today.equals(update.eveningDate);
+            if (startsEvening) {
+                eveningStarted=true;
+                morning="";
+                save();
+            } else if (!eveningStarted && !update.today.isEmpty() && !update.today.equals(morning)) {
+                morning=update.today;
+                save();
+            }
+            if (!update.tomorrow.isEmpty()) {
+                return new Summary(update.tomorrow,update.device,null);
+            }
+            return new Summary(morning,update.device,today);
+        }
+    }
+
     final Class<?> targetType,dateType;
-    final Method feature,targetId,header,template,primary,subtitle,extra,line,itemText,textValue,title,actionSubtitle;
+    final Method feature,targetId,createdAt,header,template,primary,subtitle,extra,line,itemText,textValue,title,actionSubtitle;
     final Field adapter,surface,dateText;
+    private DailyForecast dailyForecast;
+
+    private DailyForecast dailyForecast(Context context) {
+        if (dailyForecast==null) {
+            SharedPreferences storage=null;
+            try {
+                storage=context.createDeviceProtectedStorageContext()
+                        .getSharedPreferences("pixel_suite_daily_forecast",Context.MODE_PRIVATE);
+            } catch (RuntimeException error) { ClassicClock.warn(error); }
+            dailyForecast=new DailyForecast(storage);
+        }
+        return dailyForecast;
+    }
     InlineSmartspace(ClassLoader loader)throws ReflectiveOperationException {
         Class<?> target=Class.forName("android.app.smartspace.SmartspaceTarget",false,loader);targetType=target;
         feature=target.getMethod("getFeatureType");header=target.getMethod("getHeaderAction");template=target.getMethod("getTemplateData");
         targetId=target.getMethod("getSmartspaceTargetId");
+        createdAt=target.getMethod("getCreationTimeMillis");
         Class<?> data=template.getReturnType();primary=data.getMethod("getPrimaryItem");subtitle=data.getMethod("getSubtitleItem");extra=data.getMethod("getSubtitleSupplementalItem");line=data.getMethod("getSupplementalLineItem");
         itemText=primary.getReturnType().getMethod("getText");textValue=itemText.getReturnType().getMethod("getText");
         title=header.getReturnType().getMethod("getTitle");actionSubtitle=header.getReturnType().getMethod("getSubtitle");
@@ -61,8 +145,11 @@ final class InlineSmartspace {
         Class<?> section=Class.forName("com.android.systemui.keyguard.ui.view.layout.sections.SmartspaceSection",false,loader);
         Class<?> layout=Class.forName("androidx.constraintlayout.widget.ConstraintLayout",false,loader);
         Method setup=section.getDeclaredMethod("setupDateWeather",layout,boolean.class);
+        Method addViews=section.getDeclaredMethod("addViews",layout);
         Method targets=api.adapter.getDeclaringClass().getDeclaredMethod("onSmartspaceTargetsUpdated",List.class,Runnable.class);
         Method color=api.dateType.getDeclaredMethod("updateColorForExtras");
+        Method timeChanged=api.dateText.getType().getDeclaredMethod("onTimeChanged",boolean.class);
+        Method currentUser=ActivityManager.class.getDeclaredMethod("getCurrentUser");
         ArrayList<XC_MethodHook.Unhook> hooks=new ArrayList<>();
         try{
             hooks.add(XposedBridge.hookMethod(targets,new XC_MethodHook(){@Override protected void beforeHookedMethod(MethodHookParam p){
@@ -70,10 +157,12 @@ final class InlineSmartspace {
                     Object nativeAdapter=api.adapter.get(p.thisObject);if(nativeAdapter==null||!"lockscreen".equals(api.surface.get(nativeAdapter)))return;
                     List<?> incoming=(List<?>)p.args[0];if(incoming==null)return;
                     Update update=api.extract(incoming);View host=(View)p.thisObject;
+                    Summary summary=api.dailyForecast(host.getContext())
+                            .update(update,(Integer)currentUser.invoke(null),LocalDate.now());
                     // Keep native cards if the date host is unavailable. Rebind
                     // during its construction once it exists, before first measure.
-                    if(!api.updateRows(host,update.summary)){pending.put(host,incoming);return;}
-                    pending.remove(host);summaries.put(host,update.summary);p.args[0]=update.targets;
+                    if(!api.updateRows(host,summary)){pending.put(host,incoming);return;}
+                    pending.remove(host);summaries.put(host,summary);p.args[0]=update.targets;
                 }catch(ReflectiveOperationException|RuntimeException error){ClassicClock.warn(error);}
             }}));
             hooks.add(XposedBridge.hookMethod(setup,new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){
@@ -83,20 +172,42 @@ final class InlineSmartspace {
                     View host=find(row.getRootView(),"bc_smartspace_view");if(host==null)return;
                     List<?> waiting=pending.get(host);
                     if(waiting!=null)targets.invoke(host,waiting,null);
-                    else{Summary summary=summaries.get(host);if(summary!=null)api.updateRows(host,summary);}
+                    else {
+                        Summary summary=summaries.get(host);
+                        LocalDate today=LocalDate.now();
+                        if (summary==null) {
+                            summary=api.dailyForecast(row.getContext()).restore((Integer)currentUser.invoke(null),today);
+                            summaries.put(host,summary);
+                        }
+                        api.updateRows(host,summary.forDate(today));
+                    }
                 }catch(ReflectiveOperationException|RuntimeException error){ClassicClock.warn(error);}
             }}));
             hooks.add(XposedBridge.hookMethod(color,new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){
                 if(p.hasThrowable())return;try{TextView label=label((View)p.thisObject);if(label!=null)api.style((LinearLayout)p.thisObject,label);}catch(ReflectiveOperationException|RuntimeException error){ClassicClock.warn(error);}
             }}));
+            hooks.add(XposedBridge.hookMethod(timeChanged,new XC_MethodHook(){@Override protected void afterHookedMethod(MethodHookParam p){
+                if (p.hasThrowable() || summaries.isEmpty()) return;
+                View host=find(((View)p.thisObject).getRootView(),"bc_smartspace_view");
+                Summary previous=summaries.get(host);
+                if (previous==null || previous.morningDate==null) return;
+                Summary current=previous.forDate(LocalDate.now());
+                if (current==previous) return;
+                try {
+                    if(api.updateRows(host,current))summaries.put(host,current);
+                } catch (ReflectiveOperationException | RuntimeException error) { ClassicClock.warn(error); }
+            }}));
             Method deopt=XposedBridge.class.getMethod("deoptimizeMethod",Member.class);
-            for(Method method:new Method[]{setup,targets,color})deopt.invoke(null,method);
+            for(Method method:new Method[]{setup,addViews,targets,color,timeChanged})deopt.invoke(null,method);
             installed=true;
         }catch(ReflectiveOperationException|RuntimeException|LinkageError error){for(XC_MethodHook.Unhook hook:hooks)if(hook!=null)hook.unhook();throw error;}
     }
     Update extract(List<?> incoming)throws ReflectiveOperationException {
         ArrayList<Object> retained=new ArrayList<>();
         String today="", tomorrow="", headphones="";
+        ZoneId zone=ZoneId.systemDefault();
+        LocalDate currentDate=LocalDate.now(zone);
+        LocalDate eveningDate=null;
         for (Object target : incoming) {
             if (!targetType.isInstance(target)) {
                 retained.add(target);
@@ -126,14 +237,20 @@ final class InlineSmartspace {
                     compact=weather ? forecast(parts,nextDay) : device(parts);
                 }
             }
-            if (compact.isEmpty()) retained.add(target);
-            else if (nextDay) {
-                if (tomorrow.isEmpty()) tomorrow=compact;
+            if (compact.isEmpty()) {
+                retained.add(target);
             } else if (weather) {
-                if (today.isEmpty()) today=compact;
+                long timestamp=(Long)createdAt.invoke(target);
+                LocalDate targetDate=timestamp<=0 ? currentDate : Instant.ofEpochMilli(timestamp).atZone(zone).toLocalDate();
+                if (nextDay && tomorrow.isEmpty()) {
+                    tomorrow=compact;
+                    eveningDate=targetDate;
+                } else if (!nextDay && today.isEmpty() && currentDate.equals(targetDate)) {
+                    today=compact;
+                }
             } else if (headphones.isEmpty()) headphones=compact;
         }
-        return new Update(retained,new Summary(join(today,tomorrow),headphones));
+        return new Update(retained,today,tomorrow,headphones,eveningDate);
     }
     static String clean(Object text){return text==null?"":text.toString().replaceAll("[\\s\\u00a0\\u3000]+"," ").trim();}
     static void add(List<String> out,String value){if(!value.isEmpty()&&!out.contains(value))out.add(value);}

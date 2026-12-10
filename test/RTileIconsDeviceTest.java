@@ -17,9 +17,38 @@ final class RTileIconsDeviceTest {
     static Object allocate(Class<?> type)throws Exception{return TilePanelDeviceTest.allocate(type);}
     static void run(Context nativeHost,Context module,String folder)throws Throwable {
         ClassLoader loader=nativeHost.getClassLoader();Map<Member,List<de.robv.android.xposed.XC_MethodHook>> prior=new LinkedHashMap<>(XposedBridge.hooks);XposedBridge.hooks.clear();
-        RTileIcons.install(loader);check(XposedBridge.hooks.size()==3,"icons-only feature installs three drawing/provider hooks");
-        for(Member m:XposedBridge.hooks.keySet())check(m.getDeclaringClass().getName().contains("IconProvider$")||m.getName().equals("getTileIcon"),"icons-only scope never registers a layout, state, backdrop or notification hook");
+        RTileIcons.install(loader);check(XposedBridge.hooks.size()==6,"icons-only feature installs tile, editor and internet icon hooks");
+        for(Member m:XposedBridge.hooks.keySet())check(m.getDeclaringClass().getName().contains("IconProvider$")||m.getName().equals("getTileIcon")
+                || m.getName().equals("getWifiDrawable") || m.getName().equals("getSignalStrengthDrawableWithLevel")
+                || m.getDeclaringClass().getName().contains("EditTileKt"),"icons-only scope never registers a layout, state, backdrop or notification hook");
         Context host=new ContextWrapper(nativeHost){@Override public Context createPackageContext(String name,int flags)throws android.content.pm.PackageManager.NameNotFoundException{return name.equals("dev.pixelmotion.a10.recents")?module:super.createPackageContext(name,flags);}};
+        Class<?> editModel = loader.loadClass("com.android.systemui.qs.panels.ui.viewmodel.EditTileViewModel");
+        Class<?> editBinder = loader.loadClass("com.android.systemui.qs.panels.ui.compose.infinitegrid.EditTileKt$$ExternalSyntheticLambda43");
+        Class<?> resourceModel = loader.loadClass("com.android.systemui.common.shared.model.Icon$Resource");
+        Class<?> description = loader.loadClass("com.android.systemui.common.shared.model.ContentDescription");
+        int editId = host.getResources().getIdentifier("ic_wifi_3", "drawable", "com.android.systemui");
+        Object editIcon = resourceModel.getConstructor(int.class, description).newInstance(editId, null);
+        Object model = allocate(editModel);
+        field(editModel, "icon").set(model, editIcon);
+        Object binder = editBinder.getConstructor(int.class).newInstance(0);
+        field(editBinder, "f$0").set(binder, model);
+        Method edit = editBinder.getDeclaredMethod("invoke", Object.class);
+        XposedBridge.Param editArgs = XposedBridge.before(edit, binder, host);
+        editArgs.setResult(edit.invoke(binder, host));
+        XposedBridge.after(edit, editArgs);
+        check(editArgs.getResult().getClass().getName().endsWith("$Loaded"), "editor renders Android 11 artwork");
+        check(field(editModel, "icon").get(model) == editIcon, "editor keeps its original tile model");
+        Class<?> details = loader.loadClass("com.android.systemui.qs.tiles.dialog.InternetDetailsContentController");
+        Class<?> wifi = loader.loadClass("com.android.wifitrackerlib.WifiEntry");
+        Object controller = allocate(details);
+        field(details, "mContext").set(controller, host);
+        Object wifiEntry = allocate(loader.loadClass("com.android.wifitrackerlib.StandardWifiEntry"));
+        field(wifi, "mWifiInfoLevel").setInt(wifiEntry, 4);
+        Method wifiIcon = details.getDeclaredMethod("getWifiDrawable", wifi);
+        XposedBridge.Param popup = XposedBridge.before(wifiIcon, controller, wifiEntry);
+        popup.setResult(new ColorDrawable(Color.RED));
+        XposedBridge.after(wifiIcon, popup);
+        check(popup.getResult() instanceof VectorDrawable, "Wi-Fi popup uses the legacy signal artwork");
         Class<?> provider=loader.loadClass("com.android.systemui.qs.panels.ui.viewmodel.IconProvider"),constant=loader.loadClass(provider.getName()+"$ConstantIcon"),supplier=loader.loadClass(provider.getName()+"$IconSupplier");
         Method render=loader.loadClass("com.android.systemui.qs.panels.ui.compose.infinitegrid.TileKt").getDeclaredMethod("getTileIcon",Context.class,provider);
         Class<?> resource=loader.loadClass("com.android.systemui.qs.tileimpl.QSTileImpl$ResourceIcon"),withId=loader.loadClass("com.android.systemui.qs.tileimpl.QSTileImpl$DrawableIconWithRes"),drawableType=loader.loadClass("com.android.systemui.qs.tileimpl.QSTileImpl$DrawableIcon");

@@ -14,7 +14,7 @@ public final class AppearanceAssetsDeviceTest {
     private static Field field(Class<?> type,String name) throws Exception {
         Field f=type.getDeclaredField(name);f.setAccessible(true);return f;
     }
-    private static Object allocate(Class<?> type) throws Exception {
+    static Object allocate(Class<?> type) throws Exception {
         Class<?> unsafe=Class.forName("sun.misc.Unsafe");Object u=field(unsafe,"theUnsafe").get(null);
         return unsafe.getMethod("allocateInstance",Class.class).invoke(u,type);
     }
@@ -25,7 +25,7 @@ public final class AppearanceAssetsDeviceTest {
         Class<?> memory=Class.forName("com.android.internal.os.ApplicationSharedMemory");
         memory.getMethod("setInstance",memory).invoke(null,memory.getMethod("create").invoke(null));
         Context host=system.createPackageContext("com.android.systemui",Context.CONTEXT_IGNORE_SECURITY|Context.CONTEXT_INCLUDE_CODE);
-        try {run(host);}
+        try {run(host);NotificationCornersDeviceTest.run(host);SurfaceCornersDeviceTest.run(host);}
         catch(Throwable error){error.printStackTrace();System.exit(1);}
         System.exit(0);
     }

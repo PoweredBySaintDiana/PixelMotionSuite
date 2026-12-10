@@ -9,11 +9,12 @@
   var savedWorkspaceMinimum = 22;
   var cornerRadius = document.getElementById('corner-radius');
   var savedCornerRadius = 8;
+  var launcherIconRadius = document.getElementById('launcher-icon-radius');
+  var savedLauncherIconRadius = 8;
   var portraitVolume = document.getElementById('portrait-volume-offset');
   var portraitVolumeLength = document.getElementById('portrait-volume-length');
   var savedPortraitVolume = 0;
   var savedPortraitVolumeLength = 254;
-  var cornerValues = [2, 4, 8, 12, 20, 32];
   var restartBusy = false;
   var restartButtons = document.querySelectorAll('button[data-restart]');
   var restartStatus = document.getElementById('restart-status');
@@ -100,8 +101,12 @@
       savedWorkspaceMinimum = typeof minimum === 'number' && Number.isFinite(minimum)
         ? Math.max(0, Math.min(60, Math.round(minimum))) : 22;
       showWorkspaceMinimum(savedWorkspaceMinimum);
-      savedCornerRadius = cornerValues.indexOf(settings.system_corner_radius_dp) >= 0 ? settings.system_corner_radius_dp : 8;
+      var radius = settings.system_corner_radius_dp;
+      savedCornerRadius = validCornerRadius(radius) ? radius : 8;
       cornerRadius.value = String(savedCornerRadius);
+      var iconRadius = settings.launcher_icon_radius_dp;
+      savedLauncherIconRadius = validCornerRadius(iconRadius) ? iconRadius : savedCornerRadius;
+      launcherIconRadius.value = String(savedLauncherIconRadius);
       var volume = settings.system_portrait_volume_offset_dp;
       savedPortraitVolume = validPortraitVolume(volume) ? volume : 0;
       portraitVolume.value = String(savedPortraitVolume);
@@ -142,6 +147,8 @@
   function updateDependencies() {
     cornerRadius.disabled = !document.querySelector('[data-feature="system_classic_rounding"]').checked;
     document.getElementById('corner-radius-row').classList.toggle('is-disabled', cornerRadius.disabled);
+    launcherIconRadius.disabled = cornerRadius.disabled;
+    document.getElementById('launcher-icon-radius-row').classList.toggle('is-disabled', launcherIconRadius.disabled);
     var workspaceEnabled = document.querySelector('[data-feature="motion_workspace_dip"]').checked;
     workspaceMinimum.disabled = !workspaceEnabled;
     workspaceReset.disabled = !workspaceEnabled;
@@ -215,20 +222,33 @@
   }
 
   var customApps = document.getElementById('custom-apps');
-  cornerRadius.addEventListener('change', function () {
-    var value = Number(this.value);
-    if (this.disabled || cornerValues.indexOf(value) < 0 || value === savedCornerRadius) {
-      this.value = String(savedCornerRadius);
-      return;
+  function validCornerRadius(value) {
+    return Number.isInteger(value) && value >= 0 && value <= Number(cornerRadius.max);
+  }
+
+  function saveCornerRadius(input, saved, setter, successMessage) {
+    var value = input.valueAsNumber;
+    if (!input.disabled && !validCornerRadius(value)) message('圆角半径请输入有效的非负整数');
+    if (input.disabled || !validCornerRadius(value) || value === saved) {
+      input.value = String(saved);
+      return saved;
     }
     var result = 'failed';
-    try { if (window.PixelSuite) result = window.PixelSuite.setCornerRadius(value); }
+    try { if (window.PixelSuite) result = window.PixelSuite[setter](value); }
     catch (ignored) {}
     if (result === 'saved') {
-      savedCornerRadius = value;
-      message('圆角已保存，重启桌面和系统界面后生效');
+      saved = value;
+      message(successMessage);
     } else message(result === 'sharing_unavailable' ? '未能保存：模块共享设置服务不可用' : '保存失败，请重试');
-    this.value = String(savedCornerRadius);
+    input.value = String(saved);
+    return saved;
+  }
+
+  cornerRadius.addEventListener('change', function () {
+    savedCornerRadius = saveCornerRadius(this, savedCornerRadius, 'setCornerRadius', '圆角已保存，重启桌面和系统界面后生效');
+  });
+  launcherIconRadius.addEventListener('change', function () {
+    savedLauncherIconRadius = saveCornerRadius(this, savedLauncherIconRadius, 'setLauncherIconRadius', '图标圆角已保存，重启桌面后生效');
   });
   workspaceMinimum.addEventListener('input', function () {
     showWorkspaceMinimum(Number(this.value));

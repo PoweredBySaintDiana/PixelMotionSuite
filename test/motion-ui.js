@@ -21,7 +21,8 @@ assert.ok(settingsPage.includes('data-feature="system_classic_lockscreen_clock"'
 assert.ok(settingsPage.includes('data-feature="system_classic_assist_corners"'));
 assert.ok(settingsPage.includes('data-feature="system_classic_rounding"'));
 assert.ok(settingsPage.includes('data-feature="system_google_blue_theme"'));
-assert.match(settingsPage, /value="8" selected>8 dp（默认）/);
+assert.match(settingsPage, /id="corner-radius" type="number" min="0" max="8388607" step="1" value="8"/);
+assert.match(settingsPage, /id="launcher-icon-radius" type="number" min="0" max="8388607" step="1" value="8"/);
 assert.match(settingsPage, /id="workspace-minimum" type="range" min="0" max="60" step="1" value="22"/);
 
 function launch(saved, result, restartResult = 'started', locationStatus = {}) {
@@ -48,6 +49,7 @@ function launch(saved, result, restartResult = 'started', locationStatus = {}) {
   let writes = 0;
   const minimumWrites = [];
   const cornerWrites = [];
+  const iconRadiusWrites = [];
   const volumeWrites = [];
   const restarts = [];
   const window = {setTimeout() {}, clearTimeout() {}, PixelSuite: {
@@ -55,14 +57,16 @@ function launch(saved, result, restartResult = 'started', locationStatus = {}) {
     readLocationStatus: () => JSON.stringify(locationStatus),
     setWorkspaceMinimum(dp) {minimumWrites.push(dp); return result;},
     setCornerRadius(dp) {cornerWrites.push(dp); return result;},
+    setLauncherIconRadius(dp) {iconRadiusWrites.push(dp); return result;},
     setPortraitVolumeOffset(dp) {volumeWrites.push(['offset', dp]); return result;},
     setPortraitVolumeLength(dp) {volumeWrites.push(['length', dp]); return result;},
     setPortraitVolume(offset, length) {volumeWrites.push(['both', offset, length]); return result;},
     restartScope(target) {restarts.push(target); return restartResult;}, isScopeRestarting() {return false;}
   }};
   Object.assign(node('portrait-volume-length'), {min: '1'});
+  Object.assign(node('corner-radius'), {max: '8388607'});
   vm.runInNewContext(script, {window, document});
-  return {node, writes: () => writes, minimumWrites, cornerWrites, volumeWrites, restarts, window};
+  return {node, writes: () => writes, minimumWrites, cornerWrites, iconRadiusWrites, volumeWrites, restarts, window};
 }
 
 const settings = {ambient_status: 'saved', motion_page_recoil: false, shared_preferences_readable: false};
@@ -82,27 +86,70 @@ for (const result of ['saved', 'failed']) {
   if (result === 'saved') assert.equal(input.value, '0');
 }
 assert.equal(launch(settings, 'saved').node('corner-radius').value, '8');
-for (const value of [2, 4, 8, 12, 20, 32]) {
+for (const value of [0, 2, 6, 8, 12, 20, 32, 100]) {
   for (const result of ['saved', 'failed', 'sharing_unavailable']) {
     const view = launch({...settings, system_corner_radius_dp: 8}, result);
     const select = view.node('corner-radius');
     select.value = String(value);
+    select.valueAsNumber = value;
     select.handlers.change.call(select);
     assert.equal(select.value, String(result === 'saved' ? value : 8));
     assert.deepEqual(view.cornerWrites, value === 8 ? [] : [value]);
     assert.equal(view.node('system_google_blue_theme').checked, true);
   }
 }
-for (const invalid of [0, 6, 100, '12', null]) {
+for (const invalid of [-1, 6.5, 8388608, '12', null]) {
   assert.equal(launch({...settings, system_corner_radius_dp: invalid}, 'saved').node('corner-radius').value, '8');
+}
+{
+  const view = launch({...settings, system_corner_radius_dp: 7}, 'saved');
+  const radius = view.node('corner-radius');
+  for (const invalid of [NaN, -1, 6.5, 8388608]) {
+    radius.valueAsNumber = invalid;
+    radius.handlers.change.call(radius);
+    assert.equal(radius.value, '7');
+  }
+  assert.deepEqual(view.cornerWrites, []);
 }
 {
   const view = launch({...settings, system_classic_rounding: false, system_corner_radius_dp: 20}, 'saved');
   assert.equal(view.node('corner-radius').disabled, true);
+  assert.equal(view.node('launcher-icon-radius').disabled, true);
   view.node('corner-radius').value = '12';
+  view.node('corner-radius').valueAsNumber = 12;
   view.node('corner-radius').handlers.change.call(view.node('corner-radius'));
   assert.deepEqual(view.cornerWrites, []);
   assert.equal(view.node('corner-radius').value, '20');
+  const icon = view.node('launcher-icon-radius');
+  icon.valueAsNumber = 12;
+  icon.handlers.change.call(icon);
+  assert.deepEqual(view.iconRadiusWrites, []);
+  assert.equal(icon.value, '20');
+}
+{
+  const view = launch({...settings, system_corner_radius_dp: 20}, 'saved');
+  const system = view.node('corner-radius');
+  const icon = view.node('launcher-icon-radius');
+  assert.equal(icon.value, '20');
+  system.valueAsNumber = 8;
+  system.handlers.change.call(system);
+  assert.deepEqual(view.cornerWrites, [8]);
+  assert.equal(icon.value, '20');
+  icon.valueAsNumber = 0;
+  icon.handlers.change.call(icon);
+  assert.deepEqual(view.iconRadiusWrites, [0]);
+  assert.equal(system.value, '8');
+  assert.equal(icon.value, '0');
+  assert.match(view.node('snackbar').textContent, /重启桌面后生效/);
+}
+for (const result of ['failed', 'sharing_unavailable']) {
+  const view = launch({...settings, system_corner_radius_dp: 8, launcher_icon_radius_dp: 15}, result);
+  const icon = view.node('launcher-icon-radius');
+  icon.valueAsNumber = 5;
+  icon.handlers.change.call(icon);
+  assert.equal(icon.value, '15');
+  assert.deepEqual(view.iconRadiusWrites, [5]);
+  assert.deepEqual(view.cornerWrites, []);
 }
 for (const key of ['system_classic_rounding', 'system_google_blue_theme']) {
   for (const initial of [true, false]) for (const result of ['saved', 'failed', 'sharing_unavailable']) {

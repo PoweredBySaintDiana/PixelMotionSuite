@@ -27,7 +27,9 @@ public final class FeatureConfig {
     public static final String CLASSIC_ASSIST = "system_classic_assist_corners";
     public static final String CLASSIC_ROUNDING = "system_classic_rounding";
     public static final String CORNER_RADIUS_DP = "system_corner_radius_dp";
+    public static final String LAUNCHER_ICON_RADIUS_DP = "launcher_icon_radius_dp";
     public static final int CORNER_RADIUS_DEFAULT_DP = 8;
+    public static final int CORNER_RADIUS_MAX_DP = 8388607; // Signed 24-bit Android dimension mantissa.
     public static final String GOOGLE_BLUE_THEME = "system_google_blue_theme";
     public static final String PORTRAIT_VOLUME_OFFSET_DP = "system_portrait_volume_offset_dp";
     public static final String PORTRAIT_VOLUME_LENGTH_DP = "system_portrait_volume_length_dp";
@@ -70,12 +72,23 @@ public final class FeatureConfig {
     }
 
     public static boolean validCornerRadius(int value) {
-        return value == 2 || value == 4 || value == 8 || value == 12 || value == 20 || value == 32;
+        return value >= 0 && value <= CORNER_RADIUS_MAX_DP;
     }
 
     public static int cornerRadiusDp(Object value) {
         return value instanceof Integer && validCornerRadius((Integer)value)
                 ? (Integer)value : CORNER_RADIUS_DEFAULT_DP;
+    }
+
+    public static int launcherIconRadiusDp() {
+        Map<String, Object> values = snapshot;
+        return launcherIconRadiusDp(values == null ? load() : values);
+    }
+
+    static int launcherIconRadiusDp(Map<String, ?> values) {
+        Object radius = values.get(LAUNCHER_ICON_RADIUS_DP);
+        return radius instanceof Integer && validCornerRadius((Integer)radius)
+                ? (Integer)radius : cornerRadiusDp(values.get(CORNER_RADIUS_DP));
     }
 
     public static int portraitVolumeOffsetDp() {
@@ -125,6 +138,7 @@ public final class FeatureConfig {
                 if (isMotionKey(entry.getKey()) && entry.getValue() instanceof Boolean)
                     values.put(entry.getKey(), entry.getValue());
                 else if ((MOTION_WORKSPACE_MIN_DP.equals(entry.getKey()) || CORNER_RADIUS_DP.equals(entry.getKey())
+                        || LAUNCHER_ICON_RADIUS_DP.equals(entry.getKey())
                         || PORTRAIT_VOLUME_OFFSET_DP.equals(entry.getKey())
                         || PORTRAIT_VOLUME_LENGTH_DP.equals(entry.getKey()))
                         && entry.getValue() instanceof Integer)

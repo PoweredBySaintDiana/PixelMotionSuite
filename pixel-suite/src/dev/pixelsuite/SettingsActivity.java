@@ -26,6 +26,7 @@ import dev.pixelsuite.network.NetworkTileService;
 import dev.pixelsuite.location.LocationStatusProvider;
 import org.json.JSONObject;
 import java.lang.ref.WeakReference;
+import java.util.Map;
 
 public final class SettingsActivity extends Activity {
     private static final String ASSET_ROOT = "file:///android_asset/";
@@ -124,6 +125,7 @@ public final class SettingsActivity extends Activity {
 
         @JavascriptInterface public String readSettings() {
             SharedPreferences preferences = ModulePreferences.features(SettingsActivity.this, false);
+            Map<String, ?> values = preferences.getAll();
             Bundle ambient = AodControls.request(SettingsActivity.this, AodControls.READ, false);
             return "{"
                     + pair(FeatureConfig.MOTION_ICON, preferences.getBoolean(FeatureConfig.MOTION_ICON, true)) + ","
@@ -142,7 +144,9 @@ public final class SettingsActivity extends Activity {
                     + pair(FeatureConfig.CLASSIC_ASSIST, preferences.getBoolean(FeatureConfig.CLASSIC_ASSIST, true)) + ","
                     + pair(FeatureConfig.CLASSIC_ROUNDING, preferences.getBoolean(FeatureConfig.CLASSIC_ROUNDING, true)) + ","
                     + "\"" + FeatureConfig.CORNER_RADIUS_DP + "\":"
-                    + FeatureConfig.cornerRadiusDp(preferences.getAll().get(FeatureConfig.CORNER_RADIUS_DP)) + ","
+                    + FeatureConfig.cornerRadiusDp(values.get(FeatureConfig.CORNER_RADIUS_DP)) + ","
+                    + "\"" + FeatureConfig.LAUNCHER_ICON_RADIUS_DP + "\":"
+                    + FeatureConfig.launcherIconRadiusDp(values) + ","
                     + "\"" + FeatureConfig.PORTRAIT_VOLUME_OFFSET_DP + "\":"
                     + FeatureConfig.portraitVolumeOffsetDp(preferences.getAll().get(FeatureConfig.PORTRAIT_VOLUME_OFFSET_DP)) + ","
                     + "\"" + FeatureConfig.PORTRAIT_VOLUME_LENGTH_DP + "\":"
@@ -191,6 +195,11 @@ public final class SettingsActivity extends Activity {
             return saveInteger(FeatureConfig.CORNER_RADIUS_DP, dp);
         }
 
+        @JavascriptInterface public String setLauncherIconRadius(int dp) {
+            if (!FeatureConfig.validCornerRadius(dp)) return "invalid";
+            return saveInteger(FeatureConfig.LAUNCHER_ICON_RADIUS_DP, dp);
+        }
+
         @JavascriptInterface public String setPortraitVolumeOffset(int dp) {
             if (!FeatureConfig.validPortraitVolumeOffset(dp)) return "invalid";
             return saveInteger(FeatureConfig.PORTRAIT_VOLUME_OFFSET_DP, dp);
@@ -218,8 +227,16 @@ public final class SettingsActivity extends Activity {
 
         private String saveInteger(String key, int value) {
             try {
-                return ModulePreferences.features(SettingsActivity.this, true).edit()
-                        .putInt(key, value).commit() ? "saved" : "failed";
+                SharedPreferences preferences = ModulePreferences.features(SettingsActivity.this, true);
+                synchronized (preferences) {
+                    SharedPreferences.Editor editor = preferences.edit();
+                    if (FeatureConfig.CORNER_RADIUS_DP.equals(key)) {
+                        // Preserve the previous icon radius when upgrading from a shared setting.
+                        editor.putInt(FeatureConfig.LAUNCHER_ICON_RADIUS_DP,
+                                FeatureConfig.launcherIconRadiusDp(preferences.getAll()));
+                    }
+                    return editor.putInt(key, value).commit() ? "saved" : "failed";
+                }
             } catch (SecurityException unavailable) {
                 return "sharing_unavailable";
             } catch (RuntimeException failure) {

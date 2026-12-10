@@ -10,12 +10,18 @@ apk='/data/local/tmp/pixel-appearance-probe.apk';dex='/data/local/tmp/pixel-appe
 with tempfile.TemporaryDirectory() as folder:
     root=Path(folder);classes=root/'classes';dexdir=root/'dex';dexdir.mkdir()
     stubs=list((repo/'pixel-suite/compile-only/de/robv/android/xposed').rglob('*.java'))
+    stubs=[p for p in stubs if p.name!='XposedBridge.java']
+    stubs += [repo/'test/recording/de/robv/android/xposed/XposedBridge.java']
     sources=list((repo/'pixel-suite/src/dev/pixelsuite/appearance').glob('*.java'))
     subprocess.run([java,'-jar',tools/'ecj.jar','-8','-proc:none','-nowarn','-cp',tools/'platform-35/android.jar','-d',classes,
-                    repo/'test/AppearanceAssetsDeviceTest.java',*sources,*stubs],check=True)
+                    *sorted((repo/'test').glob('*CornersDeviceTest.java')),repo/'test/AppearanceAssetsDeviceTest.java',
+                    *sources,*stubs],check=True)
     jar=root/'probe.jar'
     with zipfile.ZipFile(jar,'w') as z:
-        for file in classes.rglob('*.class'):z.write(file,file.relative_to(classes))
+        for file in classes.rglob('*.class'):
+            # Load the production classes from the APK under test.
+            if file.relative_to(classes).parts[0] == 'de' or 'DeviceTest' in file.stem:
+                z.write(file,file.relative_to(classes))
     subprocess.run([java,'-cp',tools/'r8.jar','com.android.tools.r8.D8','--release','--min-api','29','--lib',tools/'platform-35/android.jar',
                     '--output',dexdir,jar],check=True)
     try:

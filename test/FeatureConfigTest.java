@@ -32,20 +32,27 @@ public final class FeatureConfigTest {
         XSharedPreferences.saved.put(FeatureConfig.CLASSIC_ROUNDING, false);
         XSharedPreferences.saved.put(FeatureConfig.GOOGLE_BLUE_THEME, true);
         XSharedPreferences.saved.put(FeatureConfig.CORNER_RADIUS_DP, mode.equals("saved") ? 20 : mode.equals("max") ? 32 : value);
+        if (mode.equals("saved")) XSharedPreferences.saved.put(FeatureConfig.LAUNCHER_ICON_RADIUS_DP, 12);
+        if (mode.equals("zero")) XSharedPreferences.saved.put(FeatureConfig.LAUNCHER_ICON_RADIUS_DP, 0);
+        if (mode.equals("max")) XSharedPreferences.saved.put(FeatureConfig.LAUNCHER_ICON_RADIUS_DP, "12");
         XSharedPreferences.saved.put(FeatureConfig.GOOGLE_CELL_LOCATION, true);
         XSharedPreferences.saved.put("unknown", 30);
         check(!FeatureConfig.enabled(FeatureConfig.MOTION_WALLPAPER, true));
         check(!FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true));
         check(FeatureConfig.workspaceMinDp() == expected);
-        int cornerExpected=mode.equals("saved")?20:mode.equals("max")?32:8;
-        check(FeatureConfig.cornerRadiusDp()==cornerExpected);
+        int cornerExpected = mode.equals("saved") ? 20 : mode.equals("max") ? 32
+                : mode.equals("zero") ? 0 : 8;
+        int iconExpected = mode.equals("saved") ? 12 : cornerExpected;
+        check(FeatureConfig.cornerRadiusDp() == cornerExpected);
+        check(FeatureConfig.launcherIconRadiusDp() == iconExpected);
         check(FeatureConfig.isMotionKey(FeatureConfig.CLASSIC_ROUNDING));
         check(FeatureConfig.isMotionKey(FeatureConfig.GOOGLE_BLUE_THEME));
         check(!FeatureConfig.isMotionKey(FeatureConfig.CORNER_RADIUS_DP));
+        check(!FeatureConfig.isMotionKey(FeatureConfig.LAUNCHER_ICON_RADIUS_DP));
         check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_ROUNDING,true));
         check(FeatureConfig.enabled(FeatureConfig.GOOGLE_BLUE_THEME,false));
-        for(int radius:new int[]{2,4,8,12,20,32})check(FeatureConfig.cornerRadiusDp(radius)==radius);
-        for(Object invalid:new Object[]{null,-1,0,6,100,"12",12f,true})check(FeatureConfig.cornerRadiusDp(invalid)==8);
+        for(int radius:new int[]{0,2,4,6,8,12,20,32,100})check(FeatureConfig.cornerRadiusDp(radius)==radius);
+        for(Object invalid:new Object[]{null,-1,8388608,"12",12f,true})check(FeatureConfig.cornerRadiusDp(invalid)==8);
         check(FeatureConfig.enabled(FeatureConfig.MOTION_ICON, true));
         check(FeatureConfig.isMotionKey(FeatureConfig.CLASSIC_BACK));
         check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_BACK, true));
@@ -68,14 +75,16 @@ public final class FeatureConfigTest {
         XSharedPreferences.saved.put(FeatureConfig.CLASSIC_STATUS, true);
         XSharedPreferences.saved.put(FeatureConfig.CLASSIC_ASSIST, false);
         XSharedPreferences.saved.put(FeatureConfig.CORNER_RADIUS_DP, 4);
+        XSharedPreferences.saved.put(FeatureConfig.LAUNCHER_ICON_RADIUS_DP, 18);
         for (int i = 0; i < 100; i++) {
             check(FeatureConfig.workspaceMinDp() == expected);
             check(!FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true));
             check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_BACK, true));
             check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_STATUS, true));
             check(FeatureConfig.enabled(FeatureConfig.CLASSIC_ASSIST, false));
-            check(FeatureConfig.cornerRadiusDp()==cornerExpected);
-        check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_NAVIGATION, true));
+            check(FeatureConfig.cornerRadiusDp() == cornerExpected);
+            check(FeatureConfig.launcherIconRadiusDp() == iconExpected);
+            check(!FeatureConfig.enabled(FeatureConfig.CLASSIC_NAVIGATION, true));
         }
         check(XSharedPreferences.reads == 1);
         System.out.println("PASS numeric snapshot " + mode + ": defaults, type, bounds, switch isolation and one read");

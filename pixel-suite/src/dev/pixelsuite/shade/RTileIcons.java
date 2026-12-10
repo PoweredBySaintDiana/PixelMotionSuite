@@ -2,10 +2,13 @@ package dev.pixelsuite.shade;
 
 import android.content.Context;
 import android.content.res.Configuration;
+import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.util.Log;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
+import dev.pixelsuite.status.StatusIconAssets;
 import java.lang.reflect.*;
 import java.util.*;
 
@@ -43,9 +46,8 @@ public final class RTileIcons {
                     try {
                         if(p.hasThrowable()||p.getResult()==null||frame==null||frame.source==null)return;
                         int id=resource.isInstance(frame.source)?resourceId.getInt(frame.source):withId.isInstance(frame.source)?drawableId.getInt(frame.source):0;
-                        if(id==0||!"com.android.systemui".equals(frame.context.getResources().getResourcePackageName(id)))return;
-                        String name=name(frame.context.getResources().getResourceEntryName(id));if(name==null)return;
-                        Drawable drawable=load(frame.context,name);if(drawable!=null)p.setResult(loaded.newInstance(drawable,description.invoke(p.getResult()),null,null));
+                        Drawable drawable=loadResource(frame.context,id);
+                        if(drawable!=null)p.setResult(loaded.newInstance(drawable,description.invoke(p.getResult()),null,null));
                     }catch(ReflectiveOperationException|RuntimeException error){warn(error);}
                     finally{if(previous==null)CURRENT.remove();else CURRENT.set(previous);}
                 }
@@ -55,6 +57,95 @@ public final class RTileIcons {
                 for(Method caller:Class.forName(renderer.getName()+suffix,false,loader).getDeclaredMethods())if(caller.getName().equals("invoke"))deopt.invoke(null,caller);
             installed=true;
         }catch(ReflectiveOperationException error){warn(error);}
+        try { installEditor(loader); }
+        catch(ReflectiveOperationException | RuntimeException | LinkageError error){warn(error);}
+        try { installDetails(loader); }
+        catch(ReflectiveOperationException | RuntimeException | LinkageError error){warn(error);}
+    }
+
+    private static void installEditor(ClassLoader loader) throws ReflectiveOperationException {
+        String root = "com.android.systemui.";
+        Class<?> icon = loader.loadClass(root + "common.shared.model.Icon");
+        Class<?> resource = loader.loadClass(icon.getName() + "$Resource");
+        Class<?> description = loader.loadClass(root + "common.shared.model.ContentDescription");
+        Constructor<?> loaded = loader.loadClass(icon.getName() + "$Loaded")
+                .getConstructor(Drawable.class, description, Integer.class, String.class);
+        Field id = field(resource, "resId");
+        Method label = icon.getDeclaredMethod("getContentDescription");
+        String editor = root + "qs.panels.ui.compose.infinitegrid.EditTileKt";
+        Method bind = loader.loadClass(editor + "$$ExternalSyntheticLambda43")
+                .getDeclaredMethod("invoke", Object.class);
+        XposedBridge.hookMethod(bind, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) throws ReflectiveOperationException {
+                if (p.hasThrowable() || !resource.isInstance(p.getResult())) return;
+                Object original = p.getResult();
+                Drawable drawable = loadResource((Context)p.args[0], id.getInt(original));
+                if (drawable != null) p.setResult(loaded.newInstance(drawable, label.invoke(original), null, null));
+            }
+        });
+        XposedBridge.deoptimizeMethod(bind);
+    }
+
+    private static void installDetails(ClassLoader loader) throws ReflectiveOperationException {
+        String root = "com.android.systemui.qs.tiles.dialog.";
+        Class<?> controller = loader.loadClass(root + "InternetDetailsContentController");
+        Class<?> entry = loader.loadClass("com.android.wifitrackerlib.WifiEntry");
+        Class<?> hotspot = loader.loadClass("com.android.wifitrackerlib.HotspotNetworkEntry");
+        Field context = field(controller, "mContext");
+        Method getLevel = entry.getMethod("getLevel");
+        Method noInternet = entry.getMethod("shouldShowXLevelIcon");
+        Method getWifi = controller.getDeclaredMethod("getWifiDrawable", entry);
+        XposedBridge.hookMethod(getWifi, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) throws ReflectiveOperationException {
+                if (p.hasThrowable() || p.getResult() == null || hotspot.isInstance(p.args[0])) return;
+                int level = (Integer)getLevel.invoke(p.args[0]);
+                if (level < 0) return;
+                String name = ((Boolean)noInternet.invoke(p.args[0]) ? "ic_qs_wifi_" : "ic_wifi_signal_")
+                        + Math.min(4, level);
+                Drawable drawable = load((Context)context.get(p.thisObject), name);
+                if (drawable != null) p.setResult(drawable);
+            }
+        });
+        XposedBridge.deoptimizeMethod(loader.loadClass(root + "InternetAdapter").getDeclaredMethod(
+                "onBindViewHolder", loader.loadClass("androidx.recyclerview.widget.RecyclerView$ViewHolder"), int.class));
+        Class<?> delegate = loader.loadClass(root + "InternetDialogDelegateLegacy");
+        XposedBridge.deoptimizeMethod(delegate.getDeclaredMethod("updateDialogUI",
+                loader.loadClass(delegate.getName() + "$InternetContent")));
+        Class<?> signal = loader.loadClass("com.android.settingslib.graph.SignalDrawable");
+        Method getSignal = controller.getDeclaredMethod("getSignalStrengthDrawableWithLevel", int.class, boolean.class);
+        XposedBridge.hookMethod(getSignal, new XC_MethodHook() {
+            @Override protected void afterHookedMethod(MethodHookParam p) {
+                if (p.hasThrowable() || !(p.getResult() instanceof LayerDrawable)) return;
+                LayerDrawable layers = (LayerDrawable)p.getResult();
+                if (layers.getNumberOfLayers() != 2 || !signal.isInstance(layers.getDrawable(1))) return;
+                Drawable nativeSignal = layers.getDrawable(1);
+                int level = nativeSignal.getLevel();
+                // Leave carrier-switch animation to its native drawable.
+                if (((level >>> 16) & 0xff) == 3) return;
+                try {
+                    Context host = (Context)context.get(p.thisObject);
+                    Drawable icon = StatusIconAssets.signal(host);
+                    icon.setLevel(level);
+                    android.content.res.TypedArray tint = host.obtainStyledAttributes(new int[]{android.R.attr.textColorTertiary});
+                    try {
+                        ColorStateList color = tint.getColorStateList(0);
+                        if (color != null) icon.setTintList(color);
+                    } finally {
+                        tint.recycle();
+                    }
+                    layers.setDrawable(1, icon);
+                } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+                    warn(error);
+                }
+            }
+        });
+        XposedBridge.deoptimizeMethod(controller.getDeclaredMethod("getSignalStrengthDrawable", int.class));
+    }
+
+    private static Drawable loadResource(Context context, int id) {
+        if (id == 0 || !"com.android.systemui".equals(context.getResources().getResourcePackageName(id))) return null;
+        String name = name(context.getResources().getResourceEntryName(id));
+        return name == null ? null : load(context, name);
     }
     private static Field field(Class<?> owner,String name)throws NoSuchFieldException {Field field=owner.getDeclaredField(name);field.setAccessible(true);return field;}
     static String name(String nativeName){
@@ -87,6 +178,7 @@ public final class RTileIcons {
             case "ic_wifi_2_error":return "ic_qs_wifi_3";
             case "ic_wifi_3_error":return "ic_qs_wifi_4";
             case "ic_wifi_off":case "ic_signal_wifi_off":case "ic_qs_wifi_disconnected":return "ic_qs_wifi_disconnected";
+            case "ic_signal_wifi_4_bar":return "ic_wifi_signal_4";
             default:return null;
         }
     }

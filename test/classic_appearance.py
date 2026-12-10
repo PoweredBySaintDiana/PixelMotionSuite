@@ -138,8 +138,8 @@ with tempfile.TemporaryDirectory() as tmp:
  for name,body in fixtures.items():
   p=out/(name.replace('.','/')+'.java');p.parent.mkdir(parents=True,exist_ok=True);p.write_text('package '+name.rsplit('.',1)[0]+';\n'+body,encoding='utf-8');sources.append(p)
  test=out/'ClassicAppearanceTest.java';test.write_text(harness,encoding='utf-8')
- prod=list((repo/'pixel-suite/src/dev/pixelsuite/appearance').glob('*.java'))
+ prod=[repo/'pixel-suite/src/dev/pixelsuite/appearance'/f'{name}.java' for name in ('ClassicAppearance','ClassicCorners','ClassicPalette')]
  subprocess.run([java,'-jar',tools/'ecj.jar','-8','-proc:none','-nowarn','-d',out,*sources,*prod,test],check=True)
  for mode in ['none','corners','blue','both','launcher']:
-  for radius in ([2,4,8,12,20,32] if mode in ['both','launcher'] else [8]):
+  for radius in ([0,2,4,6,8,12,20,32,100] if mode in ['both','launcher'] else [8]):
    subprocess.run([java,'-cp',out,'dev.pixelsuite.appearance.ClassicAppearanceTest',mode,str(radius)],check=True)

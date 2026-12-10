@@ -85,7 +85,7 @@ public final class StatusIconAssets {
         charging.invoke(icon,isCharging);power.invoke(icon,powerSave);
         colors.invoke(icon,foreground,background,foreground);level.invoke(icon,Math.max(0,Math.min(100,percent)));
     }
-    static synchronized Drawable signal(Context host) throws ReflectiveOperationException {
+    public static synchronized Drawable signal(Context host) throws ReflectiveOperationException {
         if(signal==null)signal=Class.forName("dev.pixelsuite.status.ported.SignalDrawable",true,StatusIconAssets.class.getClassLoader()).getConstructor(Context.class);
         return (Drawable)signal.newInstance(LegacyGraphics.context(host));
     }
