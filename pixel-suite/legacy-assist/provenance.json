@@ -1,0 +1,33 @@
+{
+  "source_apk_name": "系统界面_10.apk",
+  "source_apk_sha256": "d0e694c96be84ac82e00e0ce463354eef5163d0c18e928a18122feb4bba6bbc6",
+  "changes": "Whole CornerHandleView and exact fade/getHandleAnimator methods extracted from ScreenDecorations. New empty Object constructor for the method holder. External resource, theme, MathUtils, ArgbEvaluator and AnimatorSet.start ABI aliases only; drawing path, animation constants and control flow retained.",
+  "aliases": {
+    "com/android/systemui/CornerHandleView": "dev/pixelsuite/assist/ported/CornerHandleView",
+    "com/android/systemui/ScreenDecorations": "dev/pixelsuite/assist/ported/HandleAnimations",
+    "com/android/settingslib/Utils": "dev/pixelsuite/back/LegacySupport$Theme",
+    "com/android/systemui/R$attr": "dev/pixelsuite/back/LegacySupport$Attrs",
+    "android/util/MathUtils": "dev/pixelsuite/back/LegacySupport$Maths",
+    "Landroid/animation/ArgbEvaluator;->getInstance()Landroid/animation/ArgbEvaluator;": "Ldev/pixelsuite/assist/CornerServices;->evaluator()Landroid/animation/ArgbEvaluator;",
+    "invoke-virtual {v11}, Landroid/animation/AnimatorSet;->start()V": "invoke-static {v11}, Ldev/pixelsuite/assist/CornerServices;->start(Landroid/animation/AnimatorSet;)V",
+    "const v1, 0x10501fc": "const v1, 0x7efd0101",
+    "const v1, 0x10501fa": "const v1, 0x7efd0102",
+    "const v1, 0x10501fe": "const v1, 0x7efd0103"
+  },
+  "classes": [
+    {
+      "file": "CornerHandleView.smali",
+      "original_sha256": "c7c56aba2cccfc5dcdf59651e599de5867b184ec7b7a571a0f1b4b45a02e98c9",
+      "output_sha256": "37fad2ae26917919a55c4cdbb97816bbdd0041f005221663112d14662065413b"
+    },
+    {
+      "file": "HandleAnimations.smali",
+      "original_sha256": "a0ffe9b44105419e1e23c6c41712ede3398d845f0e71314e00b3d05b60683432",
+      "output_sha256": "1378a81d541d5fc2baa5ba7f1e452d71fd181cbd56d0a2c119be370b0bea0aad"
+    }
+  ],
+  "extracted_methods": {
+    "fade": "3e9e0675b44070916dd33a6d9e27c62e73e7bfd6762809b5b731b26c76e5729c",
+    "getHandleAnimator": "3a56bb5747fead16b8e8392ac1d74ea270c8e5ac58ec250b5a040bf63ccb1846"
+  }
+}

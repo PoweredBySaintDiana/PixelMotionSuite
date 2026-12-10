@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<dev.pixelsuite.clock.ported.KeyguardClockSwitch android:layout_gravity="center|top" android:id="@id/qclock_keyguard_clock_container" android:layout_width="match_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <FrameLayout android:layout_gravity="center_horizontal" android:id="@id/qclock_clock_view" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_alignParentTop="true">
+        <TextClock android:textColor="?qclock_wallpaperTextColor" android:gravity="center_horizontal" android:layout_gravity="center_horizontal" android:id="@id/qclock_default_clock_view" android:paddingBottom="@dimen/qclock_title_clock_padding" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:format12Hour="@string/qclock_keyguard_widget_12_hours_format" android:format24Hour="@string/qclock_keyguard_widget_24_hours_format" android:elegantTextHeight="false" android:letterSpacing="0.02" style="@style/qclock_widget_big" />
+        <TextClock android:textColor="?qclock_wallpaperTextColor" android:gravity="center_horizontal" android:layout_gravity="center|bottom" android:id="@id/qclock_default_clock_view_bold" android:visibility="invisible" android:layout_width="match_parent" android:layout_height="wrap_content" android:singleLine="true" android:format12Hour="@string/qclock_keyguard_widget_12_hours_format" android:format24Hour="@string/qclock_keyguard_widget_24_hours_format" android:elegantTextHeight="false" android:letterSpacing="0.03" style="@style/qclock_widget_title_bold" />
+    </FrameLayout>
+    <View android:id="@id/qclock_keyguard_status_area" android:layout_width="0dp" android:layout_height="0dp" android:layout_below="@id/qclock_clock_view" />
+</dev.pixelsuite.clock.ported.KeyguardClockSwitch>

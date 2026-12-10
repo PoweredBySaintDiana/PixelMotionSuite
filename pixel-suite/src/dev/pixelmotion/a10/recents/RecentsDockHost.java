@@ -26,6 +26,7 @@ import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -51,6 +52,8 @@ final class RecentsDockHost {
     private static Method launchMethod;
     private static Method displayInfoMethod;
     private static Method disabledClickMethod;
+    private static Field appRecentsView, appDisplacement, gestureState, likelyNewTask, paused;
+    private static Method gestureEndTarget;
     private static Constructor<?> hostLayoutConstructor;
     private static Constructor<?> qsbConstructor;
     private static boolean loggedError;
@@ -58,6 +61,13 @@ final class RecentsDockHost {
     private RecentsDockHost() { }
 
     static void install(ClassLoader loader) throws Throwable {
+        Class<?> swipe = Class.forName("com.android.quickstep.AbsSwipeUpHandler", false, loader);
+        appRecentsView = Reflect.field(swipe, "mRecentsView");
+        appDisplacement = Reflect.field(swipe, "mCurrentDisplacement");
+        gestureState = Reflect.field(swipe, "mGestureState");
+        likelyNewTask = Reflect.field(swipe, "mIsLikelyToStartNewTask");
+        paused = Reflect.field(swipe, "mHasMotionEverBeenPaused");
+        gestureEndTarget = Reflect.method(gestureState.getType(), "getEndTarget");
         itemClass = Class.forName("com.android.launcher3.model.data.ItemInfo", false, loader);
         workspaceItemClass = Class.forName("com.android.launcher3.model.data.WorkspaceItemInfo", false, loader);
         activityContextClass = Class.forName("com.android.launcher3.views.ActivityContext", false, loader);
@@ -173,10 +183,16 @@ final class RecentsDockHost {
                 }
                 return;
             }
-            RecentsReveal reveal = REVEALS.get(handler);
+            // updateDisplacement calls the normalized shift callback, then its
+            // own hook. Once bound, only the latter drives a held portrait dock.
+            if (existingReveal != null && !existingReveal.fingerReleased && existingPanel != null
+                    && existingPanel.owner.get() == handler && existingPanel.entryHoldForFinger
+                    && !existingPanel.entryLandscape()) return;
+            RecentsReveal reveal = existingReveal;
             if (reveal == null) {
                 if (!hasRecentsIntent(handler)) return;
                 reveal = new RecentsReveal();
+                reveal.recents = new WeakReference<>(recents);
                 REVEALS.put(handler, reveal);
                 if (RecentsMotion.TRACE) log("recents intent accepted; handoff from finger to card entry spring");
             }
@@ -199,7 +215,17 @@ final class RecentsDockHost {
                 panel.cancelShift = Float.NaN;
                 panel.settled = false;
                 panel.stopSelectionPoll();
-                panel.refresh();
+                if (panel == existingPanel) panel.refresh();
+                reveal.lastFingerProgress = Float.NaN;
+                final int generation = panel.generation;
+                WeakReference<Object> entryOwner = panel.owner;
+                reveal.completion = () -> {
+                    if (panel.generation != generation || panel.launchBusy() || panel.returningHome
+                            || current(panel.recents.get()) != panel) return;
+                    panel.entryMotionFinished = true;
+                    if (RecentsMotion.TRACE) log("app dock entry spring complete g=" + generation);
+                    if (panel.entryCommitted) finishOverviewEntry(panel, entryOwner.get());
+                };
             }
             if (reveal.fingerReleased && endsInRecents(handler)) panel.releaseIconEntrance();
             if (panel.entryMotionFinished) return;
@@ -207,28 +233,15 @@ final class RecentsDockHost {
             // intent is accepted can move an app-entry dock. No late fraction
             // is applied in one frame when the panel is first attached.
             if (!panel.entryLandscape() && !reveal.fingerReleased) {
-                followAppFinger(handler, panel, reveal, progress);
+                followAppFinger(panel, reveal, appDisplacement.getFloat(handler));
             }
-            final Panel entryPanel = panel;
-            final Object entryOwner = handler;
-            final int entryGeneration = panel.generation;
-            Runnable completion = new Runnable() {
-                @Override public void run() {
-                    if (entryPanel.generation != entryGeneration || entryPanel.launchBusy()
-                            || entryPanel.returningHome || current(entryPanel.recents.get()) != entryPanel) return;
-                    entryPanel.entryMotionFinished = true;
-                    if (RecentsMotion.TRACE) log("app dock entry spring complete g=" + entryGeneration);
-                    if (entryPanel.entryCommitted) finishOverviewEntry(entryPanel, entryOwner);
-                }
-            };
-            reveal.completion = completion;
             // Portrait stays attached to physical finger displacement until
             // release, even if the native card attachment has already played.
             // At release a finished clock needs a continuation from current Y.
             if (reveal.fingerReleased)
-                DockRevealTail.continueReveal(recents, panel, panel.shelf, handler, completion);
+                DockRevealTail.continueReveal(recents, panel, panel.shelf, handler, reveal.completion);
             else if (panel.entryLandscape())
-                DockRevealTail.beginReveal(recents, panel, panel.shelf, handler, completion);
+                DockRevealTail.beginReveal(recents, panel, panel.shelf, handler, reveal.completion);
         } catch (Throwable failure) { error("gesture", failure); }
     }
 
@@ -248,29 +261,30 @@ final class RecentsDockHost {
         if (handler == null) return;
         try {
             RecentsReveal reveal = REVEALS.get(handler);
-            if (reveal == null || reveal.stopped || reveal.fingerReleased || !hasRecentsIntent(handler)) return;
-            Object view = get(handler, "mRecentsView");
-            Panel panel = view instanceof View ? current((View) view) : null;
+            if (reveal == null || reveal.stopped || reveal.fingerReleased) return;
+            View recents = reveal.recents.get();
+            Panel panel = recents == null ? null : current(recents);
             if (panel == null || panel.owner.get() != handler || !panel.entryHoldForFinger
-                    || panel.entryLandscape() || panel.entryMotionFinished || DockRevealTail.isActive(panel)) return;
-            followAppFinger(handler, panel, reveal, ((Number) call(handler, "getCurrentShiftValue")).floatValue());
+                    || panel.entryLandscape() || panel.entryMotionFinished || DockRevealTail.isActive(panel)
+                    ) return;
+            float distance = appDisplacement.getFloat(handler);
+            if (!Float.isFinite(distance) || distance == reveal.lastDisplacement) return;
+            reveal.lastDisplacement = distance;
+            followAppFinger(panel, reveal, distance);
         } catch (Throwable failure) { error("app finger progress", failure); }
     }
 
-    private static void followAppFinger(Object handler, Panel panel, RecentsReveal reveal, float progress) throws Throwable {
-        float distance;
-        try { distance = ((Number) get(handler, "mCurrentDisplacement")).floatValue(); }
-        catch (NoSuchFieldException unavailable) {
-            float dragLength = ((Number) get(handler, "mTransitionDragLength")).floatValue();
-            distance = progress * dragLength;
-        }
+    private static void followAppFinger(Panel panel, RecentsReveal reveal, float distance) {
         if (!Float.isFinite(distance)) return;
         if (Float.isNaN(reveal.intentDistance)) reveal.intentDistance = distance;
-        panel.setProgress(clamp((distance - reveal.intentDistance) / panel.shelf));
+        float progress = clamp((distance - reveal.intentDistance) / panel.shelf);
+        if (progress == reveal.lastFingerProgress && panel.revealOffset == panel.shelf * (1f - progress)) return;
+        reveal.lastFingerProgress = progress;
+        panel.setProgress(progress);
         int bucket = Math.round(panel.revealOffset / 48f);
-        if (bucket != reveal.followBucket) {
+        if (RecentsMotion.TRACE && bucket != reveal.followBucket) {
             reveal.followBucket = bucket;
-            if (RecentsMotion.TRACE) log("portrait app dock follows finger distance=" + distance + " y=" + panel.revealOffset);
+            log("portrait app dock follows finger distance=" + distance + " y=" + panel.revealOffset);
         }
     }
 
@@ -374,10 +388,10 @@ final class RecentsDockHost {
     }
 
     private static boolean hasRecentsIntent(Object handler) throws Throwable {
-        if (handler == null || Boolean.TRUE.equals(get(handler, "mIsLikelyToStartNewTask"))) return false;
-        Object target = call(get(handler, "mGestureState"), "getEndTarget");
+        if (handler == null || likelyNewTask.getBoolean(handler)) return false;
+        Object target = gestureEndTarget.invoke(gestureState.get(handler));
         if (target != null) return "RECENTS".equals(target.toString());
-        return Boolean.TRUE.equals(get(handler, "mHasMotionEverBeenPaused"));
+        return paused.getBoolean(handler);
     }
 
     private static boolean endsInRecents(Object handler) throws Throwable {
@@ -1027,6 +1041,12 @@ final class RecentsDockHost {
                 @Override public void run() {
                     if (getWindowToken() == null) return;
                     if (!selectionVisibility.visible(Panel.this)) { pendingRefresh = true; return; }
+                    // Preserve the bound icons while a held portrait app swipe
+                    // is sampling their transforms. Apply pending data on settle.
+                    if (entryHoldForFinger && owner.get() != null && iconCount > 0) {
+                        pendingRefresh = true;
+                        return;
+                    }
                     if (iconEntrance.active()) { pendingRefresh = true; return; }
                     if (launchBusy()) { pendingRefresh = true; return; }
                     if (routedTouch) { pendingRefresh = true; return; }
@@ -1334,8 +1354,10 @@ final class RecentsDockHost {
 
         void setRevealOffset(float offset) {
             revealOffset = offset;
-            setTranslationX(dockEdge.outwardX * offset);
-            setTranslationY(dockEdge.outwardY * offset);
+            float x = dockEdge.outwardX * offset;
+            float y = dockEdge.outwardY * offset;
+            if (Math.abs(getTranslationX() - x) > .02f) setTranslationX(x);
+            if (Math.abs(getTranslationY() - y) > .02f) setTranslationY(y);
             updateIconEntrance();
         }
 
@@ -1427,8 +1449,9 @@ final class RecentsDockHost {
             progress = Math.max(0f, Math.min(1f, progress));
             if (!settled || progress < .999f) stopSelectionPoll();
             setRevealOffset(shelf * (1f - progress));
-            setAlpha(1f);
-            setVisibility(progress <= 0f ? View.INVISIBLE : View.VISIBLE);
+            if (getAlpha() != 1f) setAlpha(1f);
+            int visibility = progress <= 0f ? View.INVISIBLE : View.VISIBLE;
+            if (getVisibility() != visibility) setVisibility(visibility);
             try {
                 if (settled && progress >= .999f) {
                     if (!layerEndpointHandled) {
@@ -1443,7 +1466,13 @@ final class RecentsDockHost {
             catch (Throwable failure) { error("layer order", failure); }
             // The shelf becomes interactive once the system has committed the overview.
             setInteractive(settled && !launchBusy());
-            if (settled && progress >= .999f) scheduleSelectionPoll();
+            if (settled && progress >= .999f) {
+                if (pendingRefresh && !iconEntrance.active()) {
+                    removeCallbacks(suggestionsChanged);
+                    post(suggestionsChanged);
+                }
+                scheduleSelectionPoll();
+            }
         }
 
         void setInteractive(boolean enabled) {
@@ -1729,6 +1758,9 @@ final class RecentsDockHost {
     /** A superseded native controller must not write over a newer gesture. */
     private static final class RecentsReveal {
         float intentDistance = Float.NaN;
+        float lastFingerProgress = Float.NaN;
+        float lastDisplacement = Float.NaN;
+        WeakReference<View> recents = new WeakReference<>(null);
         Runnable completion;
         int followBucket = -1;
         boolean fingerReleased;

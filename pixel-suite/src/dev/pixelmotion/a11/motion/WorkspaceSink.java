@@ -4,6 +4,10 @@ package dev.pixelmotion.a11.motion;
 final class WorkspaceSink {
     private WorkspaceSink() { }
 
+    static float baseDistance(float velocity, float density, int minimumDp) {
+        return density * (minimumDp + 54f * Math.abs(velocity) / 22f);
+    }
+
     static float dockDistance(float base, float density, boolean dockTarget) {
         if (!dockTarget) return base;
         // Page children add up to 35% on top of the page's own travel. Keep

@@ -1,0 +1,78 @@
+{
+  "source_apk_name": "系统界面_10.apk",
+  "source_apk_sha256": "d0e694c96be84ac82e00e0ce463354eef5163d0c18e928a18122feb4bba6bbc6",
+  "changes": "Class relocation and external resource/service aliases only; no drawing, transition instructions or animation constants changed.",
+  "aliases": {
+    "com/android/keyguard/-$$Lambda$KeyguardClockSwitch$": "dev/pixelsuite/clock/ported/-$$Lambda$KeyguardClockSwitch$",
+    "com/android/keyguard/KeyguardClockSwitch": "dev/pixelsuite/clock/ported/KeyguardClockSwitch",
+    "com/android/keyguard/clock/ClockManager$ClockChangedListener": "dev/pixelsuite/clock/ClockServices$ClockChangedListener",
+    "com/android/keyguard/clock/ClockManager": "dev/pixelsuite/clock/ClockServices$Manager",
+    "com/android/systemui/colorextraction/SysuiColorExtractor": "dev/pixelsuite/clock/ClockServices$SysuiColorExtractor",
+    "com/android/internal/colorextraction/ColorExtractor$OnColorsChangedListener": "dev/pixelsuite/clock/ClockServices$OnColorsChangedListener",
+    "com/android/internal/colorextraction/ColorExtractor$GradientColors": "dev/pixelsuite/clock/ClockServices$GradientColors",
+    "com/android/internal/colorextraction/ColorExtractor": "dev/pixelsuite/clock/ClockServices$ColorExtractor",
+    "com/android/systemui/plugins/statusbar/StatusBarStateController$StateListener": "dev/pixelsuite/clock/ClockServices$StateListener",
+    "com/android/systemui/plugins/statusbar/StatusBarStateController": "dev/pixelsuite/clock/ClockServices$StatusController",
+    "com/android/systemui/plugins/ClockPlugin": "dev/pixelsuite/clock/ClockServices$Plugin",
+    "com/android/systemui/Interpolators": "dev/pixelsuite/clock/ClockServices$Interpolators",
+    "com/android/systemui/R$id": "dev/pixelsuite/clock/ClockServices$Ids",
+    "com/android/systemui/R$dimen": "dev/pixelsuite/clock/ClockServices$Dimens",
+    "com/android/systemui/util/wakelock/KeepAwakeAnimationListener": "dev/pixelsuite/clock/ClockServices$AnimationListener",
+    "android/util/MathUtils": "dev/pixelsuite/back/LegacySupport$Maths",
+    "android/widget/TextClock": "dev/pixelsuite/clock/ClockServices$LegacyTextClock"
+  },
+  "classes": [
+    {
+      "file": "dev_pixelsuite_clock_ported_-$$Lambda$KeyguardClockSwitch$1K4q2TFTethGttjK4WWfYw-lPoo.smali",
+      "original_class": "Lcom/android/keyguard/-$$Lambda$KeyguardClockSwitch$1K4q2TFTethGttjK4WWfYw-lPoo;",
+      "original_sha256": "c37f704f5d3bb1a784b7798a3992d7bd377d1d6e19a33603324f31449bc7bf36"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_-$$Lambda$KeyguardClockSwitch$ClockVisibilityTransition$0YYk1dKss121y1dzD6OuOcSJduA.smali",
+      "original_class": "Lcom/android/keyguard/-$$Lambda$KeyguardClockSwitch$ClockVisibilityTransition$0YYk1dKss121y1dzD6OuOcSJduA;",
+      "original_sha256": "754983d27768694e40eaca4adbd0928178f1314fa7ceb9456580d24d8e852b7e"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_-$$Lambda$KeyguardClockSwitch$H31kNGqlEfE-tZQZgrBtirdKZKc.smali",
+      "original_class": "Lcom/android/keyguard/-$$Lambda$KeyguardClockSwitch$H31kNGqlEfE-tZQZgrBtirdKZKc;",
+      "original_sha256": "9a0431b58d9589ae060d5a5134882f32d9133813ffff5deb61411a3616cf4071"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch$1.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch$1;",
+      "original_sha256": "0be2f15ccd44e5a9f324e3683b134d91ccc35c8c2ab5725896d45ce0a28a92fd"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch$2.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch$2;",
+      "original_sha256": "367cf8b9d761e934ed792b1e359358664ea33c5edc1c28dcba0f81a7d33a7180"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch$ClockVisibilityTransition$1.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch$ClockVisibilityTransition$1;",
+      "original_sha256": "1d2af71004ed11cf34b5dc86a3283e82d09b89d94110feaecd631dddcccd46ec"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch$ClockVisibilityTransition$2.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch$ClockVisibilityTransition$2;",
+      "original_sha256": "e0fc62cdf245b3460a7a55c94a2f7f3d375f3421ebf50b9d8f3a4c3ede655af2"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch$ClockVisibilityTransition.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch$ClockVisibilityTransition;",
+      "original_sha256": "25837aa1bc10311144dbb7b0efe702482f94d042ed4af3e061dc6e9155f56233"
+    },
+    {
+      "file": "dev_pixelsuite_clock_ported_KeyguardClockSwitch.smali",
+      "original_class": "Lcom/android/keyguard/KeyguardClockSwitch;",
+      "original_sha256": "49c8d8140ecaf49ffccc7eef2b3767cf7f3aa3793e28e77cd060599b2750fa8e"
+    }
+  ],
+  "layout": {
+    "source": "keyguard_clock_switch.xml",
+    "decoded_sha256": "b0b32d3d50be09d272ad129c38ff2a6d800b77554adb5401903ba3e2d6e1d56d",
+    "output_sha256": "5f927285bf4b664f91b685354146c39de59401251c3eed0e5e66accd42b68fea",
+    "adaptation": "Names relocated; old date/weather include replaced by zero-size anchor because Android 17 owns Smartspace."
+  },
+  "resource_sha256": "64c8c7ecdbdebe8560f95cee56465592053a8fa7ea25bcbc09cb7d7718e8bb1e"
+}

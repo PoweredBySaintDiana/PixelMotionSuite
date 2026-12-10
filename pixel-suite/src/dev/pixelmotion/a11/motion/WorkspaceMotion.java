@@ -114,6 +114,8 @@ final class WorkspaceMotion {
                     offset.write(-destinations.get(i));
                 float target = nextRising ? -destinations.get(i) : 0f;
                 float initialVelocity = reused ? offset.speed : 0f;
+                if (committedReturn && inFlight && wasRising)
+                    initialVelocity = returnVelocity(offset.value, initialVelocity, destinations.get(i));
                 if (Math.abs(target - offset.value) < .025f && Math.abs(initialVelocity) < 1f) {
                     offset.write(target);
                     continue;
@@ -176,6 +178,34 @@ final class WorkspaceMotion {
         finish();
     }
 
+    /** Supply only missing release energy when HOME interrupts the launch lift. */
+    private static float returnVelocity(float position, float speed, float distance) {
+        if (!Float.isFinite(position) || !Float.isFinite(speed) || !Float.isFinite(distance)
+                || distance <= 0f || upwardPeak(position, speed) >= distance - .025f) return speed;
+        // The pose stays unchanged. Find the smallest upward impulse whose
+        // first peak reaches this gesture's distance using the existing spring.
+        double high = Math.min(0, speed);
+        double low = -4 * Math.sqrt(STIFFNESS) * (distance + Math.abs(position));
+        for (int i = 0; i < 20; i++) {
+            double middle = (low + high) * .5;
+            if (upwardPeak(position, middle) >= distance) low = middle;
+            else high = middle;
+        }
+        float result = (float) low;
+        return Float.isFinite(result) ? result : speed;
+    }
+
+    private static double upwardPeak(double position, double speed) {
+        if (speed >= 0) return Math.max(0, -position);
+        double decay = DAMPING * Math.sqrt(STIFFNESS);
+        double frequency = Math.sqrt(STIFFNESS * (1 - DAMPING * DAMPING));
+        double b = (speed + decay * position) / frequency;
+        double phase = Math.atan2(-speed, -position * frequency - decay * b);
+        double value = Math.exp(-decay * phase / frequency)
+                * (position * Math.cos(phase) + b * Math.sin(phase));
+        return Math.max(0, -Math.min(position, value));
+    }
+
     private void finish() {
         Runnable previous = cleanup;
         cleanup = null;
@@ -186,6 +216,21 @@ final class WorkspaceMotion {
         cancel();
         for (View view : new ArrayList<>(owned.keySet())) release(view);
         prepare = null;
+    }
+
+    /**
+     * Page scrolling owns the workspace content after the handoff. The hotseat
+     * keeps its already-started return spring so the stronger dock sink can
+     * finish independently.
+     */
+    void interruptExcept(View preserve) {
+        if (!active() || rising || !owned.containsKey(preserve)) {
+            clear();
+            return;
+        }
+        for (View view : new ArrayList<>(owned.keySet())) {
+            if (view != preserve) release(view, true);
+        }
     }
 
     void settle(Context context) throws ReflectiveOperationException {
@@ -203,9 +248,16 @@ final class WorkspaceMotion {
     }
 
     private void release(View view) {
+        release(view, false);
+    }
+
+    private void release(View view, boolean cancelAnimator) {
         Offset offset = owned.remove(view);
         if (offset == null) return;
+        if (cancelAnimator && offset.animator != null) offset.animator.cancel();
+        offset.animator = null;
         offset.write(0f);
+        offset.view.clear();
         if (OFFSETS.get(view) == offset) OFFSETS.remove(view);
     }
 

@@ -1,0 +1,609 @@
+{
+  "source_apk_sha256": "d0e694c96be84ac82e00e0ce463354eef5163d0c18e928a18122feb4bba6bbc6",
+  "framework_sdk": "Android API 29 platform-29_r05 android.jar",
+  "framework_sdk_sha256": "d4ce0daae1695abc7497009c61237f774f52c6ffdc222784e03f60effb917532",
+  "external_links": {
+    "stat_sys_airplane_mode": "android:drawable/ic_qs_airplane",
+    "stat_sys_dnd": "android:drawable/ic_qs_dnd"
+  },
+  "signal_configuration": "The vendor Q APK uses an external X-path ABI backport; its default resources match AOSP android11-release core/res/res/values/config.xml.",
+  "changes": "Only resource/class namespace and external ABI references are relocated. Drawable geometry, battery and signal draw instructions are retained.",
+  "resources": [
+    {
+      "source": "framework",
+      "path": "drawable/ic_qs_airplane.xml",
+      "output": "res/drawable/qframework_ic_qs_airplane.xml",
+      "decoded_sha256": "b787d2130ee99d5b2004eed113f35472b240a72f48e295a4e01c7d40206ef7bb",
+      "output_sha256": "b787d2130ee99d5b2004eed113f35472b240a72f48e295a4e01c7d40206ef7bb"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_airplane_mode.xml",
+      "output": "res/drawable/qstatus_stat_sys_airplane_mode.xml",
+      "decoded_sha256": "229f3382af66b241896c3964dfff9645f1fb269e76a33eab5a25a477ac973c3e",
+      "output_sha256": "abe5930332afd04bb5ceb33f04113b3c77a36264b41e43d293358e685fc01e50"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_alarm.xml",
+      "output": "res/drawable/qstatus_ic_alarm.xml",
+      "decoded_sha256": "85a981ea122aafda6ec1a9e42450f20d198f5b3de1d11545a91a11b3f2d7a627",
+      "output_sha256": "85a981ea122aafda6ec1a9e42450f20d198f5b3de1d11545a91a11b3f2d7a627"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_alarm.xml",
+      "output": "res/drawable/qstatus_stat_sys_alarm.xml",
+      "decoded_sha256": "9a2527467b5d71d856cdb1366ba261fb4995d8d586db1e6defc3f87f4c8e5b06",
+      "output_sha256": "e6c15e3c13b28d2fbd8af5fac91660d44157f643b2af3536642a7e8dda2c5bad"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_alarm_dim.xml",
+      "output": "res/drawable/qstatus_ic_alarm_dim.xml",
+      "decoded_sha256": "22f1d7ad7c3e07d5f2909b80a9b32a72067f10100f8211fac73128b36e470ae7",
+      "output_sha256": "22f1d7ad7c3e07d5f2909b80a9b32a72067f10100f8211fac73128b36e470ae7"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_alarm_dim.xml",
+      "output": "res/drawable/qstatus_stat_sys_alarm_dim.xml",
+      "decoded_sha256": "a03f9bcc1a9c5b26d774fb0f9aa56248f40f2b6f8da5d7a3f47788bafb97e078",
+      "output_sha256": "d2ae898f8a0ca64762bd635cbfc7d5f21c4cb2c888e7bc5936604f7a8e756eb2"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_branded_vpn.xml",
+      "output": "res/drawable/qstatus_stat_sys_branded_vpn.xml",
+      "decoded_sha256": "a7aaabf578ec033e9d2aa9dcd2b5db52dd8a864e113a2a214ee3dcfb4b33b861",
+      "output_sha256": "a7aaabf578ec033e9d2aa9dcd2b5db52dd8a864e113a2a214ee3dcfb4b33b861"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_camera.xml",
+      "output": "res/drawable/qstatus_ic_camera.xml",
+      "decoded_sha256": "174cbbb32a7000d71a1d9b3fbf119ab04550aa884e53059caa53acd7377b7778",
+      "output_sha256": "174cbbb32a7000d71a1d9b3fbf119ab04550aa884e53059caa53acd7377b7778"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_camera.xml",
+      "output": "res/drawable/qstatus_stat_sys_camera.xml",
+      "decoded_sha256": "e67aa85930198bc1d0c79d9777c0a6202be21cd0e40c605c8ff5547c1af30144",
+      "output_sha256": "af02fdbcacaa4b5529446fc5c84ac22d5e18fb145acb5c342595862bc02b3749"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_cast.xml",
+      "output": "res/drawable/qstatus_stat_sys_cast.xml",
+      "decoded_sha256": "2aa2a48b3a0d10b0c4d0db47c0a94ca94d4da16393dba329093990833e3db55d",
+      "output_sha256": "2aa2a48b3a0d10b0c4d0db47c0a94ca94d4da16393dba329093990833e3db55d"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_bluetooth_connected.xml",
+      "output": "res/drawable/qstatus_ic_bluetooth_connected.xml",
+      "decoded_sha256": "8464c9520cd60414e5de665cecc349f6fe318f686b81519ba8b673edf0f589ac",
+      "output_sha256": "8464c9520cd60414e5de665cecc349f6fe318f686b81519ba8b673edf0f589ac"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_data_bluetooth_connected.xml",
+      "output": "res/drawable/qstatus_stat_sys_data_bluetooth_connected.xml",
+      "decoded_sha256": "2db77ead224b45167dd6648db6f75554aa31294da4f128cbe0e07ca5adfc2882",
+      "output_sha256": "53a053f8e2467b4945170f693537dd8cf412580a02937eb739ef85c416b64030"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_data_saver.xml",
+      "output": "res/drawable/qstatus_ic_data_saver.xml",
+      "decoded_sha256": "35f012eb6aa045bba468af204a6b82fc1ed7c6382d8400339f4cb24738366088",
+      "output_sha256": "35f012eb6aa045bba468af204a6b82fc1ed7c6382d8400339f4cb24738366088"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_data_saver.xml",
+      "output": "res/drawable/qstatus_stat_sys_data_saver.xml",
+      "decoded_sha256": "09b140dadd1042a180e4b6d44f33f5d39846be44d99c3327002d25cbbbc5cbc8",
+      "output_sha256": "e1b4ad5028ddf6ab1c4def56d86be2f020bb5924c00c73043730f21aaa975f0c"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_qs_dnd.xml",
+      "output": "res/drawable/qframework_ic_qs_dnd.xml",
+      "decoded_sha256": "d82d08885c6ed047ee1ac72d3eb09619ba6d0f0e777129486374ed383276d216",
+      "output_sha256": "d6e57c064cc003d6fd72a06fff0a381366535fb5bd036b1c8303f68377f2f948"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_dnd.xml",
+      "output": "res/drawable/qstatus_stat_sys_dnd.xml",
+      "decoded_sha256": "05180e2101983e5158253a56d59555d424f43c10806e2c6051d607c1ec205843",
+      "output_sha256": "468ff62a2a38c6d4ccb9c6e4b948deef4e86773b0950690af78d218281fbe015"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_ethernet.xml",
+      "output": "res/drawable/qstatus_stat_sys_ethernet.xml",
+      "decoded_sha256": "1cfcb549e9c11971ee8734687c02b6cac2a3cff0b9e69da58849dc4e61ef743d",
+      "output_sha256": "1cfcb549e9c11971ee8734687c02b6cac2a3cff0b9e69da58849dc4e61ef743d"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_ethernet_fully.xml",
+      "output": "res/drawable/qstatus_stat_sys_ethernet_fully.xml",
+      "decoded_sha256": "395593ae965126174aaa565a97acea3342b052e685d09b3bfec1fdce89e8c0a2",
+      "output_sha256": "395593ae965126174aaa565a97acea3342b052e685d09b3bfec1fdce89e8c0a2"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_headset.xml",
+      "output": "res/drawable/qstatus_ic_headset.xml",
+      "decoded_sha256": "e2c031f0d2cd549046a90c50d47575148fccfc7d01e44f7e37847326b4620b57",
+      "output_sha256": "e2c031f0d2cd549046a90c50d47575148fccfc7d01e44f7e37847326b4620b57"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_headset.xml",
+      "output": "res/drawable/qstatus_stat_sys_headset.xml",
+      "decoded_sha256": "b7affd5f6fbef23998b04247560006cbd01c067bde2744364125b2c1825f0c1b",
+      "output_sha256": "bd5ba171313be76b2358388a81d808083e481e6b2e42db1385f9cfac4eb6213b"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_headset_mic.xml",
+      "output": "res/drawable/qstatus_ic_headset_mic.xml",
+      "decoded_sha256": "80a64395cb1fb0cd5458ca4d41b13f2b39f701f1ec4bbb2d32072d42cfba7cf0",
+      "output_sha256": "80a64395cb1fb0cd5458ca4d41b13f2b39f701f1ec4bbb2d32072d42cfba7cf0"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_headset_mic.xml",
+      "output": "res/drawable/qstatus_stat_sys_headset_mic.xml",
+      "decoded_sha256": "cd1475799c8abe5ed477b07bd680c52ca711d25afb940274c5b1418c94ffb70a",
+      "output_sha256": "d060ec5ba11761f06487ecfa4197fbd03622a7d8fb67450461d1cca8e03c19e1"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_hotspot.xml",
+      "output": "res/drawable/qstatus_ic_hotspot.xml",
+      "decoded_sha256": "b1fe9a0d74133e0f9618f8b96b154e762b99c8a2042aa1e2dfeb3697a5e03d79",
+      "output_sha256": "b1fe9a0d74133e0f9618f8b96b154e762b99c8a2042aa1e2dfeb3697a5e03d79"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_hotspot.xml",
+      "output": "res/drawable/qstatus_stat_sys_hotspot.xml",
+      "decoded_sha256": "1a2ff5a5731d0e6d345cc476ccbe3b4df3652f7967e0145f17ad1c85d0e443ac",
+      "output_sha256": "d5d5f6776f489817b6a20151e73f7083e4cef8666643f0bb597630e220b91edc"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_location.xml",
+      "output": "res/drawable/qstatus_ic_location.xml",
+      "decoded_sha256": "1eb9e8cc2585795f055d281fa0f96129cc9620aab1b17786f768a63dd3bd619b",
+      "output_sha256": "1eb9e8cc2585795f055d281fa0f96129cc9620aab1b17786f768a63dd3bd619b"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_location.xml",
+      "output": "res/drawable/qstatus_stat_sys_location.xml",
+      "decoded_sha256": "9035bf09daa8cd7e3390e9ff94b3fef9e1b991597252cbd8a370c00026dfd6bf",
+      "output_sha256": "96829e43066f316bfddd8b345fba8e282e2395f18089fe198a16001ca8ce2a8f"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_managed_profile_status.xml",
+      "output": "res/drawable/qstatus_stat_sys_managed_profile_status.xml",
+      "decoded_sha256": "43991405062d57ad016be4cfac146104e181df5fd1c3d3d91856bc01807ac8eb",
+      "output_sha256": "43991405062d57ad016be4cfac146104e181df5fd1c3d3d91856bc01807ac8eb"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_mic_none.xml",
+      "output": "res/drawable/qstatus_stat_sys_mic_none.xml",
+      "decoded_sha256": "aeeadea2759a303f84d460ecb582ab48430533def40c0a52fcfcd51f21968632",
+      "output_sha256": "aeeadea2759a303f84d460ecb582ab48430533def40c0a52fcfcd51f21968632"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_ringer_silent.xml",
+      "output": "res/drawable/qstatus_stat_sys_ringer_silent.xml",
+      "decoded_sha256": "498ef453db2b6beb715f49fc310eaf37329d0fdb069833b8e057ad6ab6c50052",
+      "output_sha256": "498ef453db2b6beb715f49fc310eaf37329d0fdb069833b8e057ad6ab6c50052"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_volume_ringer_vibrate.xml",
+      "output": "res/drawable/qstatus_ic_volume_ringer_vibrate.xml",
+      "decoded_sha256": "466bfaf3c41d607f7e2482069bc13780bbf10857ea32bc8b7e943ed744510768",
+      "output_sha256": "466bfaf3c41d607f7e2482069bc13780bbf10857ea32bc8b7e943ed744510768"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_ringer_vibrate.xml",
+      "output": "res/drawable/qstatus_stat_sys_ringer_vibrate.xml",
+      "decoded_sha256": "865b40d629a9716ea5931a10d135f3b85f559a549baccb510d5e2b609c6dd7d7",
+      "output_sha256": "552ba184647557d1eb24e403fbb4ee093ba2e70938826f8bcf5c153b32381ee7"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_roaming.xml",
+      "output": "res/drawable/qstatus_stat_sys_roaming.xml",
+      "decoded_sha256": "bd24efdbbb7216b14c62cb5b292880db4dca3765a76e99e73136b1d2a7659a52",
+      "output_sha256": "82f9998dc69daff01a9577b5e5118ce740abaa4c020ea258ab12f5633e67e1c3"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_rotate_landscape.xml",
+      "output": "res/drawable/qstatus_stat_sys_rotate_landscape.xml",
+      "decoded_sha256": "5ecf151dd4dd9f141f5b5ed2b8c60bf40d853aa3f6bf5d60d83321988b027c2b",
+      "output_sha256": "5ecf151dd4dd9f141f5b5ed2b8c60bf40d853aa3f6bf5d60d83321988b027c2b"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_rotate_portrait.xml",
+      "output": "res/drawable/qstatus_stat_sys_rotate_portrait.xml",
+      "decoded_sha256": "0aef9d7022f46528162b54efda0ea578e26867eb18bd62ee7e0977ebe43faa66",
+      "output_sha256": "0aef9d7022f46528162b54efda0ea578e26867eb18bd62ee7e0977ebe43faa66"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_sensors_off.xml",
+      "output": "res/drawable/qstatus_stat_sys_sensors_off.xml",
+      "decoded_sha256": "dfb977bebcbfe58689e3a0ec8b5191f2dd40509b6d9adcfb1ae38ce208920409",
+      "output_sha256": "dfb977bebcbfe58689e3a0ec8b5191f2dd40509b6d9adcfb1ae38ce208920409"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_tty_mode.xml",
+      "output": "res/drawable/qstatus_stat_sys_tty_mode.xml",
+      "decoded_sha256": "c7b019baf3b614f5ef365cee859df6bf556446107f115004483b7435c4b06608",
+      "output_sha256": "c7b019baf3b614f5ef365cee859df6bf556446107f115004483b7435c4b06608"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/stat_sys_vpn_ic.xml",
+      "output": "res/drawable/qstatus_stat_sys_vpn_ic.xml",
+      "decoded_sha256": "a7aaabf578ec033e9d2aa9dcd2b5db52dd8a864e113a2a214ee3dcfb4b33b861",
+      "output_sha256": "a7aaabf578ec033e9d2aa9dcd2b5db52dd8a864e113a2a214ee3dcfb4b33b861"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_wifi_signal_0.xml",
+      "output": "res/drawable/qframework_ic_wifi_signal_0.xml",
+      "decoded_sha256": "831d6f2515ce1e0a97c94d56ba269eed1e93bcdfcbdfd46218bd504087b9dfa1",
+      "output_sha256": "2e2d74bce6ce563f3fc0ec8d2f33a7978afe43c176011fdb828ba89f32ee0ee0"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_0.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_0.xml",
+      "decoded_sha256": "57ef2b9798f66b01d1ae8cdf833fa066f7169119b74d5ab934d91ef19ac8b35b",
+      "output_sha256": "57ef2b9798f66b01d1ae8cdf833fa066f7169119b74d5ab934d91ef19ac8b35b"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_wifi_signal_1.xml",
+      "output": "res/drawable/qframework_ic_wifi_signal_1.xml",
+      "decoded_sha256": "78f8eb560e3cbaada2e46b6006cf32bfef7342f12bab0cffd08fe951f55ef665",
+      "output_sha256": "0cc8687422f08842e5548f287621046cfc125a84d1a4f063ee5c2c9c6eddba32"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_1.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_1.xml",
+      "decoded_sha256": "55b9ab6477cb30c824cd80f196b620c9bafffcc17131de47b1130bb813354f1e",
+      "output_sha256": "55b9ab6477cb30c824cd80f196b620c9bafffcc17131de47b1130bb813354f1e"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_wifi_signal_2.xml",
+      "output": "res/drawable/qframework_ic_wifi_signal_2.xml",
+      "decoded_sha256": "819fb3a1502d6f43204247f7446aa514623e9e2350e72758e221a6cf3e806f67",
+      "output_sha256": "1cecbd659be1fe9100cca2c0c3d59ee12473209230322fd010328e18aebf832e"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_2.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_2.xml",
+      "decoded_sha256": "0c4b3a0891745cd5d3a410b845e5e97b7aff93538b7eff9242687620837c0419",
+      "output_sha256": "0c4b3a0891745cd5d3a410b845e5e97b7aff93538b7eff9242687620837c0419"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_wifi_signal_3.xml",
+      "output": "res/drawable/qframework_ic_wifi_signal_3.xml",
+      "decoded_sha256": "9df886d0445419153a253984e9d5206deedb65f57e65c157e42a1f31ed69fe68",
+      "output_sha256": "d5fbb051543430a606fc08b5396aa530ebe4e3c097006cb78fd861070414f023"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_3.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_3.xml",
+      "decoded_sha256": "262b35204ea995cdaaf342603925fb1f7f8e7047be8498bbe57cd800bc01d4fc",
+      "output_sha256": "262b35204ea995cdaaf342603925fb1f7f8e7047be8498bbe57cd800bc01d4fc"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_wifi_signal_4.xml",
+      "output": "res/drawable/qframework_ic_wifi_signal_4.xml",
+      "decoded_sha256": "a53522a0f6373f9c0dd617b3b24563e11a4111f7086a1e60198307645ed5f758",
+      "output_sha256": "817a3eb4469cb26e0a2274730fd5b4cc4f486ece742c023ceb1498b635c0e36e"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_4.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_4.xml",
+      "decoded_sha256": "8dfb33056a8902aa66080a99f4abcef137b80a4ce429906b86cc16b910a76049",
+      "output_sha256": "8dfb33056a8902aa66080a99f4abcef137b80a4ce429906b86cc16b910a76049"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_0_4_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_0_4_bar.xml",
+      "decoded_sha256": "b2203ab2576e143b8c2b097ed7861f76a28d293fe8332555339e44def9477c43",
+      "output_sha256": "86d1cfe7002ae6b2700ef53956ed4a8b66f6c25c981654006b484d4206b49a02"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_1_4_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_1_4_bar.xml",
+      "decoded_sha256": "f67eb23cb50a9aae2cbab4b5d0e050b24b4380525a59a89117be0aee1e8b6df1",
+      "output_sha256": "8e813d301c796c04152528df8590250dd18632d9a6af554b202d64ee6f9f5d09"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_2_4_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_2_4_bar.xml",
+      "decoded_sha256": "d5ca6899abb9b502ed58b93f799abf16fb6a5aaf942173316bd65c9fd2a959c5",
+      "output_sha256": "2e75a0696c967c255c13e8549d634c98dec38da9ec0b28c8a8d8740550603656"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_3_4_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_3_4_bar.xml",
+      "decoded_sha256": "2a2e5cbf6b43deba52732ec46397f9ed3495357646fb5f86a31855a9e3856b1d",
+      "output_sha256": "04b6f2dfdfdb0f718b8f96dec6fc4010d4d52c056bb390037ac324b8ee6d369a"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_4_4_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_4_4_bar.xml",
+      "decoded_sha256": "618105556ffca4cf04696b6405707f20360e5b07e32d362850d5164a1941cdf9",
+      "output_sha256": "aaabf478cc07fa397961df93f65cac5d988f6d3ba96fc070d45801e564e17e9c"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_0_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_0_5_bar.xml",
+      "decoded_sha256": "b2203ab2576e143b8c2b097ed7861f76a28d293fe8332555339e44def9477c43",
+      "output_sha256": "86d1cfe7002ae6b2700ef53956ed4a8b66f6c25c981654006b484d4206b49a02"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_1_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_1_5_bar.xml",
+      "decoded_sha256": "f8410feae7267aa00a31b071fd4be1922fe802f5461462ac17be8b9e178f4c52",
+      "output_sha256": "5df954e5c7f1db7428516753cf3128229bf2ee8ce964e473cff4c7feb5356b7d"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_2_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_2_5_bar.xml",
+      "decoded_sha256": "e4ea3248cf5fda26acb6782c548c8c17284b5f9efbcdf20e2d5f8ba2e5c361fb",
+      "output_sha256": "1b669578449a12f3f6daff0f07e449c67265601d0dec1418a9440b471404bd2b"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_3_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_3_5_bar.xml",
+      "decoded_sha256": "2b1b63fe8e752dcb3d773e7ecd3158590fae58839c056c005e81a8f26ac9f00c",
+      "output_sha256": "98d17652573fd2cd750add6058712d043c679ccf15d7e5741e4a2bb5fe8f9127"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_4_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_4_5_bar.xml",
+      "decoded_sha256": "76988047ed174370745beb89c8abe7fd16cf4bfe748d0dd9a58be5dc5b81b59f",
+      "output_sha256": "6113e183808f7a4830467cb69fa01c61330d5e71df9545f235682577b1cfcc0c"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular_5_5_bar.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular_5_5_bar.xml",
+      "decoded_sha256": "618105556ffca4cf04696b6405707f20360e5b07e32d362850d5164a1941cdf9",
+      "output_sha256": "aaabf478cc07fa397961df93f65cac5d988f6d3ba96fc070d45801e564e17e9c"
+    },
+    {
+      "source": "framework",
+      "path": "drawable/ic_signal_cellular.xml",
+      "output": "res/drawable/qframework_ic_signal_cellular.xml",
+      "decoded_sha256": "f3e59d480a5bd0247e806167d239e9f9516c0a47dc29d782412236599aec3af8",
+      "output_sha256": "8ce9cc80b4df33a41006e3da265a0156e4fb73b3eb03d6d12dcd9653c32665e4"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_qs_wifi_disconnected.xml",
+      "output": "res/drawable/qstatus_ic_qs_wifi_disconnected.xml",
+      "decoded_sha256": "db36746e4d0d670cd384d268f62c4cfd57e8df5bf27fa60a87440c9198de21ec",
+      "output_sha256": "db36746e4d0d670cd384d268f62c4cfd57e8df5bf27fa60a87440c9198de21ec"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_1x_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_1x_mobiledata.xml",
+      "decoded_sha256": "7a862ff412ead6315fd4314de3bcca8b530255c1ae47a93e04b570782c0a2104",
+      "output_sha256": "7a862ff412ead6315fd4314de3bcca8b530255c1ae47a93e04b570782c0a2104"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_3g_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_3g_mobiledata.xml",
+      "decoded_sha256": "11fcd0a5ce1ac82803afac749574e951bb67dd3c3ea0139b245f63714dad87a4",
+      "output_sha256": "11fcd0a5ce1ac82803afac749574e951bb67dd3c3ea0139b245f63714dad87a4"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_4g_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_4g_mobiledata.xml",
+      "decoded_sha256": "afc57dcc002209999d31ec160a69d8023f58d6fa3a7efbad3d56383782859dec",
+      "output_sha256": "afc57dcc002209999d31ec160a69d8023f58d6fa3a7efbad3d56383782859dec"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_4g_plus_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_4g_plus_mobiledata.xml",
+      "decoded_sha256": "694efedbd7f3326160df48e36d806fcf2fa6bb7bf60304949a697c91e6338fb2",
+      "output_sha256": "694efedbd7f3326160df48e36d806fcf2fa6bb7bf60304949a697c91e6338fb2"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_lte_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_lte_mobiledata.xml",
+      "decoded_sha256": "5180427e304e8ac32e567108d858be760d1ca0cce8cf31f4126046107df6563b",
+      "output_sha256": "5180427e304e8ac32e567108d858be760d1ca0cce8cf31f4126046107df6563b"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_lte_plus_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_lte_plus_mobiledata.xml",
+      "decoded_sha256": "237682a2b737aca13f2ddcd85c390b88e3ad5ce672ed769ebee5224d14502a8f",
+      "output_sha256": "237682a2b737aca13f2ddcd85c390b88e3ad5ce672ed769ebee5224d14502a8f"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_5g_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_5g_mobiledata.xml",
+      "decoded_sha256": "84814d4a343423e926e21b84dc95ac9a87d8ec1a4a10f6952c4505ec95813c16",
+      "output_sha256": "84814d4a343423e926e21b84dc95ac9a87d8ec1a4a10f6952c4505ec95813c16"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_5g_e_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_5g_e_mobiledata.xml",
+      "decoded_sha256": "3d4a178b6d08d7c10d82571e28ad5ab15a04535596458d9af59d52a935f5cfdc",
+      "output_sha256": "3d4a178b6d08d7c10d82571e28ad5ab15a04535596458d9af59d52a935f5cfdc"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_5g_plus_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_5g_plus_mobiledata.xml",
+      "decoded_sha256": "1897e96d7559f4b17497dd10ad94313796083edf4fcd38e1ef9561ebe84cde74",
+      "output_sha256": "1897e96d7559f4b17497dd10ad94313796083edf4fcd38e1ef9561ebe84cde74"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_g_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_g_mobiledata.xml",
+      "decoded_sha256": "7eff5fed28772fbe3c8b3fe39603e2b2a4d6f620bec4952754e30a35fae55ebb",
+      "output_sha256": "7eff5fed28772fbe3c8b3fe39603e2b2a4d6f620bec4952754e30a35fae55ebb"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_e_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_e_mobiledata.xml",
+      "decoded_sha256": "0bbe9d34abdc1dbd73ed8b97032d12ef9046f0a7c43a751c1fe0bbb32374686a",
+      "output_sha256": "0bbe9d34abdc1dbd73ed8b97032d12ef9046f0a7c43a751c1fe0bbb32374686a"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_h_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_h_mobiledata.xml",
+      "decoded_sha256": "9e2cd8bc1c0c94c1bcb3d96a32e25c0c64cd0c38fc2b4abe2cfd06591171e006",
+      "output_sha256": "9e2cd8bc1c0c94c1bcb3d96a32e25c0c64cd0c38fc2b4abe2cfd06591171e006"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_h_plus_mobiledata.xml",
+      "output": "res/drawable/qstatus_ic_h_plus_mobiledata.xml",
+      "decoded_sha256": "9e6dadbee736d9911dcf22e773d977c45f91cfacdc9ba4b1a457342ec2b47a01",
+      "output_sha256": "9e6dadbee736d9911dcf22e773d977c45f91cfacdc9ba4b1a457342ec2b47a01"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_cast.xml",
+      "output": "res/drawable/qstatus_ic_cast.xml",
+      "decoded_sha256": "81ff106297fd916d9ca03488ba16267b6be85c0f93dc78e3428e146120894f34",
+      "output_sha256": "81ff106297fd916d9ca03488ba16267b6be85c0f93dc78e3428e146120894f34"
+    },
+    {
+      "source": "apk",
+      "path": "drawable/ic_cast_connected_fill.xml",
+      "output": "res/drawable/qstatus_ic_cast_connected_fill.xml",
+      "decoded_sha256": "a55cc2b0ef07f4ff8cf8f8af18264b39594e5e32b5bc7b2620e3b40833a426e9",
+      "output_sha256": "a55cc2b0ef07f4ff8cf8f8af18264b39594e5e32b5bc7b2620e3b40833a426e9"
+    },
+    {
+      "source": "apk",
+      "path": "color/batterymeter_plus_color.xml",
+      "output": "res/color/qstatus_batterymeter_plus_color.xml",
+      "decoded_sha256": "4dd0a34dbf3c1b699df3efc3f62bfd36021b74a11a299ae585bab99a3df59c0d",
+      "output_sha256": "4dd0a34dbf3c1b699df3efc3f62bfd36021b74a11a299ae585bab99a3df59c0d"
+    }
+  ],
+  "values_sha256": "d038ba5cde2192a6d37bb2ac11f4127b3f64886d84d34c7d61268985111ae937",
+  "aliases": {
+    "com/android/settingslib/graph/ThemedBatteryDrawable": "dev/pixelsuite/status/ported/ThemedBatteryDrawable",
+    "com/android/settingslib/graph/SignalDrawable": "dev/pixelsuite/status/ported/SignalDrawable",
+    "com/android/systemui/statusbar/CastDrawable": "dev/pixelsuite/status/ported/CastDrawable",
+    "com/android/settingslib/Utils": "dev/pixelsuite/status/LegacyGraphics$Utils",
+    "com/android/settingslib/R$color": "dev/pixelsuite/status/LegacyGraphics$ColorIds",
+    "com/android/settingslib/R$array": "dev/pixelsuite/status/LegacyGraphics$ArrayIds",
+    "com/android/settingslib/R$dimen": "dev/pixelsuite/status/LegacyGraphics$DimenIds",
+    "com/android/systemui/R$dimen": "dev/pixelsuite/status/LegacyGraphics$SystemDimenIds",
+    "com/android/systemui/R$drawable": "dev/pixelsuite/status/LegacyGraphics$DrawableIds",
+    "kotlin/jvm/internal/DefaultConstructorMarker": "dev/pixelsuite/status/LegacyGraphics$Marker",
+    "kotlin/jvm/internal/Intrinsics": "dev/pixelsuite/status/LegacyGraphics$Checks",
+    "kotlin/jvm/internal/Lambda": "dev/pixelsuite/status/LegacyGraphics$Lambda",
+    "kotlin/jvm/functions/Function0": "dev/pixelsuite/status/LegacyGraphics$Function0",
+    "kotlin/Unit": "dev/pixelsuite/status/LegacyGraphics$Unit",
+    "android/util/PathParser": "dev/pixelsuite/status/LegacyGraphics$Paths",
+    "androidx/core/graphics/PathParser": "dev/pixelsuite/status/ported/androidx/core/graphics/PathParser"
+  },
+  "api_aliases": {
+    "invoke-virtual {p1, v2, v1}, Landroid/content/res/TypedArray;->getThemeAttributeId(II)I": "invoke-static {p1, v2, v1}, Ldev/pixelsuite/status/LegacyGraphics$Utils;->getThemeAttributeId(Landroid/content/res/TypedArray;II)I"
+  },
+  "classes": [
+    {
+      "file": "dev_pixelsuite_status_ported_androidx_core_graphics_PathParser$ExtractFloatResult.smali",
+      "original_sha256": "4ea14a917a11a8cebc0be22a0d5ef88aeadab67aba41b723157c8e93589b5d53"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_androidx_core_graphics_PathParser$PathDataNode.smali",
+      "original_sha256": "15316a23507405ac3ad3af20e21b0ca8f28c0bc12363b234fb5956953a83ec99"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_androidx_core_graphics_PathParser.smali",
+      "original_sha256": "e92068c7ef9fbbde1c4dc01ad2ad811f3f939603fe9fb3793a98a871549c833c"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_SignalDrawable$1.smali",
+      "original_sha256": "aac8943110b6c7f0ecf33ff282883460563bb9fb08c888a4130edc1dbd70f0e4"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_SignalDrawable.smali",
+      "original_sha256": "2f08b864d182d481e84a4cc7297e2edb12458712e2228460e7f078e27c65d79c"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_ThemedBatteryDrawable$Companion.smali",
+      "original_sha256": "ca8abb07094b57afbb33c575f88d0f211cbf3a7c342d07bba2e3589cacf4ddf6"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_ThemedBatteryDrawable$invalidateRunnable$1.smali",
+      "original_sha256": "e669a42ad3d1c1bd0e491d3615c7346eeb46fb88793b79111f3286fd4cf8ad0f"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_ThemedBatteryDrawable$sam$java_lang_Runnable$0.smali",
+      "original_sha256": "2de63ec4fccfdf4fe4a6462ff288f2f20ad0268bb4ceec07146134c8f9e5a7a4"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_ThemedBatteryDrawable.smali",
+      "original_sha256": "dc24a9489e302c24ce1600e6c06492b430ce79d9c15b60d3d906b7a5c1f9494d"
+    },
+    {
+      "file": "dev_pixelsuite_status_ported_CastDrawable.smali",
+      "original_sha256": "603d9f39fdbe31e4b1ed8590c02fa2d8c7f48bb3a87aac661a024b6b80859209"
+    }
+  ]
+}

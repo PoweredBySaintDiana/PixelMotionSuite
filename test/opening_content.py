@@ -20,7 +20,8 @@ fixtures = {
     'android.util.Log': 'public class Log {public static int i(String t,String m){return 0;}public static int w(String t,String m,Throwable e){return 0;}}',
     'de.robv.android.xposed.XSharedPreferences': '''public class XSharedPreferences {
         public static final java.util.Map<String,Object> saved=new java.util.HashMap<>();
-        public XSharedPreferences(String pkg,String file){}public java.util.Map<String,?> getAll(){return saved;}
+        public static int reads;
+        public XSharedPreferences(String pkg,String file){}public java.util.Map<String,?> getAll(){reads++;return saved;}
     }''',
     'de.robv.android.xposed.XC_MethodHook': '''public class XC_MethodHook {
         public static class MethodHookParam {public Object thisObject;public Object[] args;public boolean error;public boolean hasThrowable(){return error;}}
@@ -60,7 +61,9 @@ with tempfile.TemporaryDirectory() as temp:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text('package '+name.rsplit('.',1)[0]+';\n'+body, encoding='utf-8')
         paths.append(path)
-    subprocess.run([java,'-jar',tools/'ecj.jar','-8','-proc:none','-nowarn','-d',root,*paths,*sources,here/'OpeningContentTest.java',here/'OpeningContentHookTest.java'],check=True)
+    subprocess.run([java,'-jar',tools/'ecj.jar','-8','-proc:none','-nowarn','-d',root,*paths,*sources,here/'OpeningContentTest.java',here/'OpeningContentHookTest.java',here/'FeatureConfigTest.java'],check=True)
     subprocess.run([java,'-cp',root,'dev.pixelmotion.a11.motion.OpeningContentTest'],check=True)
     for mode in ('default','enabled','disabled'):
         subprocess.run([java,'-cp',root,'dev.pixelmotion.a11.motion.OpeningContentHookTest',mode],check=True)
+    for mode in ('default','zero','saved','max','negative','overflow','boolean','text','float'):
+        subprocess.run([java,'-cp',root,'dev.pixelsuite.FeatureConfigTest',mode],check=True)

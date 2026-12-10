@@ -32,6 +32,7 @@ fixtures = {
     'de.robv.android.xposed.XposedBridge': '''public class XposedBridge {
         static java.util.Map<java.lang.reflect.Method,XC_MethodHook> hooks=new java.util.HashMap<>();
         public static void hookMethod(java.lang.reflect.Method m,XC_MethodHook h){hooks.put(m,h);}
+        public static void deoptimizeMethod(java.lang.reflect.Member m){}
         public static XC_MethodHook.MethodHookParam fire(Object o,String name,Class<?>[] types,Object... args)throws Throwable {
             java.lang.reflect.Method m=o.getClass().getMethod(name,types);XC_MethodHook h=hooks.get(m);
             XC_MethodHook.MethodHookParam p=new XC_MethodHook.MethodHookParam();p.thisObject=o;p.args=args;
@@ -44,6 +45,10 @@ fixtures = {
         static boolean onUiThread(){return ui;}static int settled;
         static void log(String message){}
         static void continueWorkspace(Object owner){settled++;}
+        static boolean isInside(android.view.View view,android.view.View ancestor){
+            for(android.view.View at=view==null?null:view.getParent();at!=null;at=at.getParent())
+                if(at==ancestor)return true;
+            return false;}
         static Class<?> load(String name,ClassLoader loader)throws ClassNotFoundException{return loader.loadClass(name);}
         static java.lang.reflect.Field field(Class<?> c,String name)throws NoSuchFieldException{
             java.lang.reflect.Field f=c.getDeclaredField(name);f.setAccessible(true);return f;}
@@ -55,6 +60,16 @@ fixtures = {
     }''',
     'com.android.launcher3.statemanager.BaseState': 'public class BaseState {}',
     'com.android.launcher3.statemanager.StateManager': 'public class StateManager {public Object mState=com.android.launcher3.LauncherState.NORMAL;}',
+    'com.android.launcher3.PagedView': '''public class PagedView extends android.view.View {
+        public boolean mIsBeingDragged,pageInTransition;public int calls,transitions,scroll;
+        public void pageBeginTransition(){calls++;if(!pageInTransition){pageInTransition=true;transitions++;}}
+        public void determineScrollingStart(android.view.MotionEvent event){}
+        public boolean onInterceptTouchEvent(android.view.MotionEvent event){return false;}
+        public boolean onTouchEvent(android.view.MotionEvent event){return false;}
+    }''',
+    'com.android.launcher3.Workspace': '''public class Workspace extends PagedView {
+        public Launcher mLauncher;public Workspace(Launcher owner){mLauncher=owner;}
+    }''',
     'com.android.launcher3.Launcher': '''public class Launcher {
         public com.android.launcher3.statemanager.StateManager mStateManager=new com.android.launcher3.statemanager.StateManager();
         public android.view.View mWorkspace=new android.view.View(),mHotseat=new android.view.View();
@@ -75,6 +90,7 @@ fixtures = {
     }''',
     'com.android.launcher3.views.FloatingIconView': '''public class FloatingIconView extends android.view.View {
         public boolean mIsOpening;public Runnable mEndRunnable=()->{};public com.android.launcher3.Launcher mLauncher;
+        public android.view.View mOriginalIcon;
         public int finishes;public void fastFinish(){finishes++;mEndRunnable=null;}public void recycle(){}
     }''',
     'com.android.launcher3.views.FloatingIconView$$ExternalSyntheticLambda4': '''public class FloatingIconView$$ExternalSyntheticLambda4 implements Runnable {
@@ -129,6 +145,6 @@ with tempfile.TemporaryDirectory() as directory:
         path.write_text('package ' + name.rsplit('.', 1)[0] + ';\n' + body, encoding='utf-8')
         paths.append(path)
     subprocess.run([java, '-jar', tools/'ecj.jar', '-8', '-proc:none', '-nowarn', '-d', output,
-                    *paths, source/'HomeInterruption.java', source/'RevealScaleCleanup.java', source/'WorkspaceReturn.java',
+                    *paths, source/'HomeInterruption.java', source/'RevealScaleCleanup.java', source/'WorkspaceReturn.java',source/'WorkspacePageInterruption.java',
                     here/'HomeInterruptionTest.java'], check=True)
     subprocess.run([java, '-cp', output, 'dev.pixelmotion.a11.motion.HomeInterruptionTest'], check=True)

@@ -66,11 +66,25 @@ def block(signature):
     return host[start:end]
 
 fixtures['dev.pixelmotion.a10.recents.RecentsDockHost'] = '''
-import android.view.View;import java.lang.ref.WeakReference;import java.util.WeakHashMap;
+import android.view.View;import java.lang.ref.WeakReference;import java.lang.reflect.Field;import java.lang.reflect.Method;import java.util.WeakHashMap;
 final class RecentsDockHost {
     static Panel active;private static final WeakHashMap<Object,RecentsReveal> REVEALS=new WeakHashMap<>();
+    private static final Field appRecentsView,appDisplacement,gestureState,likelyNewTask,paused;
+    private static final Method gestureEndTarget;
+    static {
+        try {
+            Class<?> handler=DockRevealTest.Handler.class;
+            appRecentsView=Reflect.field(handler,"mRecentsView");
+            appDisplacement=Reflect.field(handler,"mCurrentDisplacement");
+            gestureState=Reflect.field(handler,"mGestureState");
+            likelyNewTask=Reflect.field(handler,"mIsLikelyToStartNewTask");
+            paused=Reflect.field(handler,"mHasMotionEverBeenPaused");
+            gestureEndTarget=Reflect.method(gestureState.getType(),"getEndTarget");
+        } catch(ReflectiveOperationException error){throw new ExceptionInInitializerError(error);}
+    }
+    static int obtains;
     static Panel current(View view){return active!=null&&active.recents.get()==view?active:null;}
-    static Panel obtain(View view){if(current(view)==null)active=new Panel(view);return active;}
+    static Panel obtain(View view){obtains++;if(current(view)==null)active=new Panel(view);return active;}
     static void removeIfCurrent(View view,Panel panel){if(current(view)==panel)active=null;}
     static void log(String value){}static void error(String op,Throwable failed){throw new AssertionError(op,failed);}
     static Object get(Object object,String name)throws Throwable{return Reflect.get(object,name);}
@@ -83,13 +97,13 @@ final class RecentsDockHost {
         int iconReleases,captures;void releaseIconEntrance(){iconReleases++;}void captureIconRelease(){captures++;}
         final WeakReference<View> recents;WeakReference<Object> owner=new WeakReference<>(null),committedOwner=new WeakReference<>(null);
         float shelf=500,revealOffset=500,homeFingerY,cancelShift=Float.NaN,cancelVisible;
-        int generation;boolean entryMotionFinished,entryCommitted,entryHoldForFinger,settled,awaitingHomeSpring,returningHome,taskLaunchAnimating,busy,landscape;
+        int generation,progressWrites;boolean entryMotionFinished,entryCommitted,entryHoldForFinger,settled,awaitingHomeSpring,returningHome,taskLaunchAnimating,busy,landscape;
         StateTrack stateTrack;Object windowHandoff;
         Panel(View view){recents=new WeakReference<>(view);}
         boolean launchBusy(){return busy;}boolean entryLandscape(){return landscape;}
         void stopSelectionPoll(){}void setInteractive(boolean value){}void refresh(){}
         void clearStateAnimation(){DockRevealTail.cancel(this);stateTrack=null;}
-        void setRevealOffset(float y){revealOffset=y;}void setProgress(float value){setRevealOffset(shelf*(1-clamp(value)));}
+        void setRevealOffset(float y){revealOffset=y;}void setProgress(float value){progressWrites++;setRevealOffset(shelf*(1-clamp(value)));}
     }
 ''' + '\n'.join(block(name) for name in (
     '    static void onProgress(', '    static void onAppFingerReleased(', '    static void onAppFingerReleaseStart(', '    static void onAppFingerProgress(', '    private static void followAppFinger(',

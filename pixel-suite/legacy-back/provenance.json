@@ -1,0 +1,236 @@
+{
+  "source_apk_name": "系统界面_10.apk",
+  "source_apk_sha256": "d0e694c96be84ac82e00e0ce463354eef5163d0c18e928a18122feb4bba6bbc6",
+  "changes": "Namespace relocation and external service/resource/API aliases only. No instruction or animation constant changes.",
+  "aliases": {
+    "com/android/systemui/statusbar/phone/-$$Lambda$NavigationBarEdgePanel$": "dev/pixelsuite/back/ported/-$$Lambda$NavigationBarEdgePanel$",
+    "com/android/systemui/statusbar/phone/NavigationBarEdgePanel": "dev/pixelsuite/back/ported/NavigationBarEdgePanel",
+    "androidx/core/graphics/ColorUtils": "dev/pixelsuite/back/LegacySupport$Colors",
+    "androidx/core/view/ViewCompat": "dev/pixelsuite/back/LegacySupport$Views",
+    "androidx/": "dev/pixelsuite/back/ported/androidx/",
+    "com/android/settingslib/Utils": "dev/pixelsuite/back/LegacySupport$Theme",
+    "com/android/systemui/Dependency": "dev/pixelsuite/back/LegacySupport$Dependency",
+    "com/android/systemui/Interpolators": "dev/pixelsuite/back/LegacySupport$Interpolators",
+    "com/android/systemui/R$attr": "dev/pixelsuite/back/LegacySupport$Attrs",
+    "com/android/systemui/R$dimen": "dev/pixelsuite/back/LegacySupport$Dimens",
+    "com/android/systemui/statusbar/VibratorHelper": "dev/pixelsuite/back/LegacySupport$Haptics",
+    "android/util/MathUtils": "dev/pixelsuite/back/LegacySupport$Maths"
+  },
+  "classes": [
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_collection_ContainerHelpers.smali",
+      "original_sha256": "2c82b0f7ac73b65a0d2892397f42c6d7c19c27cd711ad6ebb467db57954e45fa",
+      "original_class": "Landroidx/collection/ContainerHelpers;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_collection_SimpleArrayMap.smali",
+      "original_sha256": "2e760a1acc343e64a6ad6b70bb5a1cc5405e62613399257033019eb420c1b011",
+      "original_class": "Landroidx/collection/SimpleArrayMap;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$AnimationCallbackDispatcher.smali",
+      "original_sha256": "1a3843f93b237490eb0edc5f11f6cdf491ce1065e8835f5f242d0090c0e54e0d",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$AnimationCallbackDispatcher;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$AnimationFrameCallback.smali",
+      "original_sha256": "92e2697e661a7bc82b5ce5a429084ad3c74ac611a76faa9a04d9771736b39158",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$AnimationFrameCallback;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$AnimationFrameCallbackProvider.smali",
+      "original_sha256": "75de249ef352459506c9962eec78e2fe7dbd341b59e830ab3995f794b974480b",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$AnimationFrameCallbackProvider;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$FrameCallbackProvider14$1.smali",
+      "original_sha256": "c6662b91b3baaf0a290db0659b35df44c43d69692b964f814b3d09f4020dfa01",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$FrameCallbackProvider14$1;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$FrameCallbackProvider14.smali",
+      "original_sha256": "7ee3e3d92ccf66f305a4e2bbf6110363c9c141e434384923bfc1feefd9a366dd",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$FrameCallbackProvider14;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$FrameCallbackProvider16$1.smali",
+      "original_sha256": "976b4e77a7871d50682b1149fa078f6332b8f1dcc29099952ea7de5509685a05",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$FrameCallbackProvider16$1;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler$FrameCallbackProvider16.smali",
+      "original_sha256": "f6258d4ab2f522017146aab6ec45fb7f91c37dc43ca380a7c1df2f2cab96e0c4",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler$FrameCallbackProvider16;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_AnimationHandler.smali",
+      "original_sha256": "8aa9f170243d167046671bf66a210f4abe3e79435de718fdfa8e409c70f7d0a7",
+      "original_class": "Landroidx/dynamicanimation/animation/AnimationHandler;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$1.smali",
+      "original_sha256": "196aea6a542ddd29189e439ac72b15523f5444e203c0015492954c89023f297d",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$1;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$10.smali",
+      "original_sha256": "9bbfa927e50c08e5458db7e64728d8da585d664d8567e7a2382271de99f34e61",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$10;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$11.smali",
+      "original_sha256": "5554d485f350dd8b88c3b2947bd11f7abf5e519079e5127100af7ce0e613385e",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$11;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$12.smali",
+      "original_sha256": "56818aad95b339de6052703b2086cc46c52c94036b7bc20f5fd09d0268651cdc",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$12;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$13.smali",
+      "original_sha256": "dd697462c8b812bf4af2da8585bc8729ce7099ba3bd0fd7a40b691d33928777e",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$13;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$14.smali",
+      "original_sha256": "52abfca13e07b76e7aeb56b3d6ce981b97dae6ffd11f6e7656b6c34f107a3480",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$14;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$2.smali",
+      "original_sha256": "ece128ef2e1590352a86f0040da5e2cf19716aaefde3126ff1a4d954fa687ff8",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$2;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$3.smali",
+      "original_sha256": "bfba08521a5d333a3483812c81c2329c7d0001537769c446eccf3dd187c20891",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$3;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$4.smali",
+      "original_sha256": "b75e6b0ae91b7b5df5b7ffb1d0179e2a21365c64dd0e6a6141b4cd8fe7d2a338",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$4;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$5.smali",
+      "original_sha256": "e4b1ed7a2ce7cd3ebccfa9beb1fc32195ccb0ed9c9c3811178af306324dcddf2",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$5;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$6.smali",
+      "original_sha256": "39cece28bdb731cbaa1bd4da257ae0e3fa3888e5fc4a88e63860cce68a258ad7",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$6;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$7.smali",
+      "original_sha256": "b8ccba386c639aa1afc377d9a4657489beba3fee13cb9b665c8bebd2d474edc7",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$7;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$8.smali",
+      "original_sha256": "574f15d881a3eb16183aaf4a124764913ea85c704ad3f05764ce9c93908a5087",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$8;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$9.smali",
+      "original_sha256": "63ebfb61be63fd1ad30257f1f9e5b2da88ae0ae7787756138857fbde04c81cef",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$9;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$MassState.smali",
+      "original_sha256": "01b71644bea8f9ac06963635e08394f4fac398a4cbf3ea409a4c23c7c3000c57",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$MassState;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$OnAnimationEndListener.smali",
+      "original_sha256": "78003c72fc151f41da7844459f6e778b087eccd0bfc313a4faacdf4e4847961e",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$OnAnimationEndListener;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$OnAnimationUpdateListener.smali",
+      "original_sha256": "a2b9a9814faf2df14ba692924c67912092a05c8c54342767b92169239ac07439",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$OnAnimationUpdateListener;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation$ViewProperty.smali",
+      "original_sha256": "7d39614c1746ca50544292ab047d14c8abaf66f6b450ed3217ba32032c73a98c",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation$ViewProperty;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_DynamicAnimation.smali",
+      "original_sha256": "14be999c47e3913c89c27683be5429054cce7160627f1847ac44654c0fb3f9f6",
+      "original_class": "Landroidx/dynamicanimation/animation/DynamicAnimation;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_FloatPropertyCompat.smali",
+      "original_sha256": "9277eae4c4191b60ee3710e9da09fd8de19f99c00f62a5f6dddabcb18ca8a26d",
+      "original_class": "Landroidx/dynamicanimation/animation/FloatPropertyCompat;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_Force.smali",
+      "original_sha256": "eab30c0c6ab30a51a37e239aac6e528725613cc327916c675dc568f793ccc335",
+      "original_class": "Landroidx/dynamicanimation/animation/Force;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_SpringAnimation.smali",
+      "original_sha256": "60cbd6297869b4c27b4405c71e4c210046b41b79670b55a488d9b51ff16318fc",
+      "original_class": "Landroidx/dynamicanimation/animation/SpringAnimation;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_androidx_dynamicanimation_animation_SpringForce.smali",
+      "original_sha256": "353eeafcf070adc2f27cd2d3782a578a9f19c10ef4f1c0472fd2b5bd958e683d",
+      "original_class": "Landroidx/dynamicanimation/animation/SpringForce;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_-$$Lambda$NavigationBarEdgePanel$bOecFcR5bBF6RggHYoy3PBO7S7o.smali",
+      "original_sha256": "c36672a23fec82c6389796620ae7d59df86bda0b0724afdc316d9723fd03546c",
+      "original_class": "Lcom/android/systemui/statusbar/phone/-$$Lambda$NavigationBarEdgePanel$bOecFcR5bBF6RggHYoy3PBO7S7o;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_-$$Lambda$NavigationBarEdgePanel$nHEgOL8ws5zs7-Uj7JMc5oUqL9Y.smali",
+      "original_sha256": "0305a4c875d6e8f6c0d4bce399f60e2653e1ac9d6b5e54d75b3c1f7aecc8ef06",
+      "original_class": "Lcom/android/systemui/statusbar/phone/-$$Lambda$NavigationBarEdgePanel$nHEgOL8ws5zs7-Uj7JMc5oUqL9Y;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_-$$Lambda$NavigationBarEdgePanel$qL_Cvd7_6Xne4NYpi_Ofi326YV0.smali",
+      "original_sha256": "cf3ca074bf52f0b6b342ab4d10e5a1cb20e0812a2fb984f87951f69e17701b7d",
+      "original_class": "Lcom/android/systemui/statusbar/phone/-$$Lambda$NavigationBarEdgePanel$qL_Cvd7_6Xne4NYpi_Ofi326YV0;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$1.smali",
+      "original_sha256": "d5384edd9d572ec4a3d36029608a58d0ba04ad56baf806db319084420420d745",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$1;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$2.smali",
+      "original_sha256": "9f63c01e3583e13956fa29982f448e5293f70ac32a7f13f3ed95778dda9e28c3",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$2;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$3.smali",
+      "original_sha256": "0486f12cce010db6b5290119d310f823293eaef4133483ad4ee63f41ec880ca2",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$3;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$4.smali",
+      "original_sha256": "a7b3ac18be8d53a109ac1956c7d6d9b93729d6a8a51665ea2feb4bf9bd1e6c7e",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$4;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$5.smali",
+      "original_sha256": "0026157d26b552ddf3f2b25c04d4ebd4f54d425111355b03458c5ebb6366ce35",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$5;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel$6.smali",
+      "original_sha256": "9d36b028672753e31e76bdf6b70fc24d5cc951c04437eaa55c30eef680cc106c",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel$6;"
+    },
+    {
+      "file": "dev_pixelsuite_back_ported_NavigationBarEdgePanel.smali",
+      "original_sha256": "ec92df099f356c21ab50f36ad7103a8aec9dd455fd3e7937ca31eaf1b88f15b9",
+      "original_class": "Lcom/android/systemui/statusbar/phone/NavigationBarEdgePanel;"
+    }
+  ]
+}

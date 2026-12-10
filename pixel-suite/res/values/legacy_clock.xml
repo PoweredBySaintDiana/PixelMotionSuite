@@ -1,0 +1,39 @@
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+<dimen name="qclock_widget_big_font_size">54.0dp</dimen>
+<dimen name="qclock_widget_title_font_size">24.0dp</dimen>
+<dimen name="qclock_widget_small_font_size">@dimen/qclock_widget_title_font_size</dimen>
+<dimen name="qclock_title_clock_padding">4.0dp</dimen>
+<dimen name="qclock_widget_vertical_padding_clock">12.0dp</dimen>
+<dimen name="qclock_bottom_text_spacing_digital">0.0dp</dimen>
+<style name="qclock_widget_big">
+        <item name="android:textSize">@dimen/qclock_widget_big_font_size</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:paddingBottom">@dimen/qclock_bottom_text_spacing_digital</item>
+        <item name="android:shadowColor">@color/qclock_keyguard_shadow_color</item>
+        <item name="android:shadowRadius">?qclock_shadowRadius</item>
+        <item name="android:fontFamily">@string/qclock_headline_family</item>
+        <item name="android:fontFeatureSettings">@string/qclock_headline_features</item>
+    </style>
+<style name="qclock_widget_title_bold">
+        <item name="android:textSize">@dimen/qclock_widget_title_font_size</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:paddingBottom">@dimen/qclock_widget_vertical_padding_clock</item>
+        <item name="android:shadowColor">@color/qclock_keyguard_shadow_color</item>
+        <item name="android:shadowRadius">?qclock_shadowRadius</item>
+        <item name="android:fontFamily">@string/qclock_headline_family</item>
+    </style>
+<string name="qclock_keyguard_widget_12_hours_format">h:mm</string>
+<string name="qclock_keyguard_widget_24_hours_format">kk:mm</string>
+<color name="qclock_keyguard_shadow_color">#b2000000</color>
+<item name="qclock_clock_view" type="id" />
+<item name="qclock_default_clock_view" type="id" />
+<item name="qclock_default_clock_view_bold" type="id" />
+<item name="qclock_keyguard_status_area" type="id" />
+<item name="qclock_keyguard_clock_container" type="id" />
+<attr name="qclock_wallpaperTextColor" format="color" />
+<attr name="qclock_shadowRadius" format="float" />
+<string name="qclock_headline_family" translatable="false">sans-serif-light</string>
+<string name="qclock_headline_features" translatable="false">tnum</string>
+<style name="QClockTheme" parent="android:style/Theme.Material.NoActionBar"><item name="qclock_wallpaperTextColor">#ffffffff</item><item name="qclock_shadowRadius">0</item></style>
+</resources>

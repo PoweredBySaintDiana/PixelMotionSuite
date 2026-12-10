@@ -1,0 +1,256 @@
+{
+  "version": "Android 11 API 30",
+  "systemui_apk_sha256": "ae428efa0a9f4c6ccee2b115d5fe857be5561fe5e250522e1c0f69764ca50a7a",
+  "framework_apk_sha256": "102ca24184dcae5836630fd43c727e36db1dae58ea84bd2fad36c4bc846ab8d5",
+  "adaptations": [
+    "white resource resolved to literal white",
+    "remove asset tint; native tile renderer owns tint"
+  ],
+  "resources": [
+    {
+      "source": "systemui/drawable/ic_qs_bluetooth_on.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_bluetooth_on.xml",
+      "sha256": "b9b549171672d8b01e30f431d057cb44abca28b5fd1e0d8dccf1e601f5af9f9f",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_bluetooth_on.xml",
+      "output_sha256": "e9d6315e80c34a0bbf3848c826c8fc434099e5c07731e56fc60e8fea9cad9bcd"
+    },
+    {
+      "source": "systemui/drawable/ic_bluetooth_connected.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_bluetooth_connected.xml",
+      "sha256": "1eba2dfb55edf6b8331a28792fa130a227a096a1fd773883f7227b48902aa037",
+      "output": "pixel-suite/res/drawable/rtile_ic_bluetooth_connected.xml",
+      "output_sha256": "954ad995e10abc679715442e97c41a155d1ad777fa8853079e3b72d1b0e79d16"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_bluetooth_connecting.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_bluetooth_connecting.xml",
+      "sha256": "3aae25827ea2304729f5e142696aa76bc46b274ed5569c5130fb8640f70908eb",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_bluetooth_connecting.xml",
+      "output_sha256": "0ff193e1ab1418b173558ccb23f954cefb17696ee3da7f60d42bd1ad077db1b9"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_dnd_on.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_dnd_on.xml",
+      "sha256": "089831cc9e5da9d6ac21d8b23c16962994ff228631685d160a416a0ccef047c7",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_dnd_on.xml",
+      "output_sha256": "089831cc9e5da9d6ac21d8b23c16962994ff228631685d160a416a0ccef047c7"
+    },
+    {
+      "source": "systemui/drawable/ic_hotspot.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_hotspot.xml",
+      "sha256": "57d818476270d6b4287c77676434c4a513db4f9f0512a34cf89d0aeec822035a",
+      "output": "pixel-suite/res/drawable/rtile_ic_hotspot.xml",
+      "output_sha256": "57d818476270d6b4287c77676434c4a513db4f9f0512a34cf89d0aeec822035a"
+    },
+    {
+      "source": "systemui/drawable/ic_location.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_location.xml",
+      "sha256": "9dbb6b8a7db67481e7d6fa26993791e48e4d577accd7c927238aaf0e63f5eb72",
+      "output": "pixel-suite/res/drawable/rtile_ic_location.xml",
+      "output_sha256": "9dbb6b8a7db67481e7d6fa26993791e48e4d577accd7c927238aaf0e63f5eb72"
+    },
+    {
+      "source": "systemui/drawable/ic_invert_colors.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_invert_colors.xml",
+      "sha256": "5d64f52a66e45a827614a15330ee86746407c4d66faa745fb57003b411b5d278",
+      "output": "pixel-suite/res/drawable/rtile_ic_invert_colors.xml",
+      "output_sha256": "5d64f52a66e45a827614a15330ee86746407c4d66faa745fb57003b411b5d278"
+    },
+    {
+      "source": "systemui/drawable/ic_cast.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_cast.xml",
+      "sha256": "566bec7ff804297b4348613f4d43345b4b7e8081333b35b3a4b49c9d1d420a3c",
+      "output": "pixel-suite/res/drawable/rtile_ic_cast.xml",
+      "output_sha256": "c96768d2652b250c53f044872d7798bba65addc6d525289029c3bb936d97d9d0"
+    },
+    {
+      "source": "systemui/drawable/ic_cast_connected.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_cast_connected.xml",
+      "sha256": "eeaf5bb3d34a06264ededeb7bc7cb8a2021fcc8c7022db82828ea7dfe5d6c963",
+      "output": "pixel-suite/res/drawable/rtile_ic_cast_connected.xml",
+      "output_sha256": "5fbdcc254faa551827b43a14c56b8fcc19f6c3c0c8b2f2fb9eea1c97c74a3cb1"
+    },
+    {
+      "source": "systemui/drawable/ic_data_saver.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_data_saver.xml",
+      "sha256": "2c7a047b320908bb8bda5eb1b58e186411ba7d86938d1a4ddacb19039500d91a",
+      "output": "pixel-suite/res/drawable/rtile_ic_data_saver.xml",
+      "output_sha256": "2c7a047b320908bb8bda5eb1b58e186411ba7d86938d1a4ddacb19039500d91a"
+    },
+    {
+      "source": "systemui/drawable/ic_data_saver_off.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_data_saver_off.xml",
+      "sha256": "da2abefc1012f68a356f380ed721b3cd01ecea4d5a5c358fffd2c005a60ac0b9",
+      "output": "pixel-suite/res/drawable/rtile_ic_data_saver_off.xml",
+      "output_sha256": "da2abefc1012f68a356f380ed721b3cd01ecea4d5a5c358fffd2c005a60ac0b9"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_nfc_enabled.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_nfc_enabled.xml",
+      "sha256": "a56a979bdf4245fcf0f69fefe345bb5653b316f77fdf358704d11e49c3b2c397",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_nfc_enabled.xml",
+      "output_sha256": "a56a979bdf4245fcf0f69fefe345bb5653b316f77fdf358704d11e49c3b2c397"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_nfc_disabled.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_nfc_disabled.xml",
+      "sha256": "fdf6cb4bc2fa5112d581c30d2fc711bb8f13c5bf11ff661674776942b3334425",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_nfc_disabled.xml",
+      "output_sha256": "fdf6cb4bc2fa5112d581c30d2fc711bb8f13c5bf11ff661674776942b3334425"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_no_sim.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_no_sim.xml",
+      "sha256": "5f6078637cdc066fe00d9a9ce3a6514e1e997f90827daea597c41c880ffa67fc",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_no_sim.xml",
+      "output_sha256": "5f6078637cdc066fe00d9a9ce3a6514e1e997f90827daea597c41c880ffa67fc"
+    },
+    {
+      "source": "systemui/drawable/ic_swap_vert.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_swap_vert.xml",
+      "sha256": "4c3cb1c758207c813ebbc20c183ec3d580a5212d8312e5a20cebbb6d0ee58cd1",
+      "output": "pixel-suite/res/drawable/rtile_ic_swap_vert.xml",
+      "output_sha256": "4c3cb1c758207c813ebbc20c183ec3d580a5212d8312e5a20cebbb6d0ee58cd1"
+    },
+    {
+      "source": "systemui/drawable/ic_screenrecord.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_screenrecord.xml",
+      "sha256": "d860d52d39b423af93cced27c90ef39e5d373e39e4ca020c576800907f234d17",
+      "output": "pixel-suite/res/drawable/rtile_ic_screenrecord.xml",
+      "output_sha256": "a14812d47c5ca9b09f48d7c0a433cf598da4fb0b0f8a07dd625d8a2fa5351550"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_disconnected.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_disconnected.xml",
+      "sha256": "619e34323389dcae9b3bc1ca2124ea65cad4f62755e65a54d7202f7434245648",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_disconnected.xml",
+      "output_sha256": "2d7e10e617202b91ca6138148063dd9ea852d0991f27b67921e84d14a4b12a76"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_0.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_0.xml",
+      "sha256": "dd8aabc0fa9cdf3a7853ca01c6894b2070f0082dbc48bc9709d2b0a004da55bb",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_0.xml",
+      "output_sha256": "dd8aabc0fa9cdf3a7853ca01c6894b2070f0082dbc48bc9709d2b0a004da55bb"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_1.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_1.xml",
+      "sha256": "c74c7d65b8014291d406875a8d1aabd14330134b8c9bd67d8d5f035a2e8fd437",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_1.xml",
+      "output_sha256": "d5493d48eab9e2ae5d08b78e3cc7625b87750d20176bf63b4be79c08af69a6cf"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_2.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_2.xml",
+      "sha256": "a9f93072aea06a47229d4fe4756534ef82f2f4f8572612edaf142999c7071d38",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_2.xml",
+      "output_sha256": "82db23d3654aa31442d41880a20eb999231f28551e8fab42a12265b7e9e38618"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_3.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_3.xml",
+      "sha256": "a439290a368d241b0d030bae65c65dc71abb8d086b5019997e518bfd55b11f56",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_3.xml",
+      "output_sha256": "5c759e3990cbea39a3a82553d46b5c7133d2f9d3132ffd71df53c8cab7ac46e4"
+    },
+    {
+      "source": "systemui/drawable/ic_qs_wifi_4.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/systemui/ic_qs_wifi_4.xml",
+      "sha256": "72aa73af35313ddcf9c7600f137c8f3e249816a44ccd92e23133a97c2dc79206",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_wifi_4.xml",
+      "output_sha256": "9691f13e6112140be1e18aacaa1240821a98a1399686866be55fa91731bcee03"
+    },
+    {
+      "source": "framework/drawable/ic_qs_airplane.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_airplane.xml",
+      "sha256": "ac328e5bd1ef4610d1337829a895d647d197ac411763d97e4d710542e2696544",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_airplane.xml",
+      "output_sha256": "ac328e5bd1ef4610d1337829a895d647d197ac411763d97e4d710542e2696544"
+    },
+    {
+      "source": "framework/drawable/ic_qs_auto_rotate.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_auto_rotate.xml",
+      "sha256": "6402daf6f3e9bee20509ff907d521c70cabca128d6e2c3e57ae2692bd6a02440",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_auto_rotate.xml",
+      "output_sha256": "6402daf6f3e9bee20509ff907d521c70cabca128d6e2c3e57ae2692bd6a02440"
+    },
+    {
+      "source": "framework/drawable/ic_qs_battery_saver.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_battery_saver.xml",
+      "sha256": "78e5b155f3fa27a958603ce89ea9c2db75aafed05464029ccb13136df8eab661",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_battery_saver.xml",
+      "output_sha256": "2ccee21bcc966e10bd04e405cbd0655b58beeaa8bf7a8c0693b8944fe214ce04"
+    },
+    {
+      "source": "framework/drawable/ic_qs_bluetooth.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_bluetooth.xml",
+      "sha256": "4fcc3d4264420053aa3244ba8e328c1e06dc990848dfc162242b9feaf9e7568c",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_bluetooth.xml",
+      "output_sha256": "e9d6315e80c34a0bbf3848c826c8fc434099e5c07731e56fc60e8fea9cad9bcd"
+    },
+    {
+      "source": "framework/drawable/ic_qs_dnd.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_dnd.xml",
+      "sha256": "1333c087b31362eaac220ab5ed7d789d0105c41dc18f912aebff2bf41bff104d",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_dnd.xml",
+      "output_sha256": "432ada4a2d339374f7439d176d0d37b06a1f320b93c8b066da863c291a9dfbdc"
+    },
+    {
+      "source": "framework/drawable/ic_qs_flashlight.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_flashlight.xml",
+      "sha256": "58c2cc7aaff791aad9674e17607a771d58cd49438293fe09522e2b001ddc516d",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_flashlight.xml",
+      "output_sha256": "58c2cc7aaff791aad9674e17607a771d58cd49438293fe09522e2b001ddc516d"
+    },
+    {
+      "source": "framework/drawable/ic_qs_night_display_on.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_night_display_on.xml",
+      "sha256": "1cfd9cc5bb72199e08d5fe4a58e2e649d90d8f776d83d998fa581f2fc1099678",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_night_display_on.xml",
+      "output_sha256": "1cfd9cc5bb72199e08d5fe4a58e2e649d90d8f776d83d998fa581f2fc1099678"
+    },
+    {
+      "source": "framework/drawable/ic_qs_ui_mode_night.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_qs_ui_mode_night.xml",
+      "sha256": "a2f450cfcc8fc6f1e633508573cba899ffcb69ecdda6e98e38f90771d1cf1c86",
+      "output": "pixel-suite/res/drawable/rtile_ic_qs_ui_mode_night.xml",
+      "output_sha256": "43c1f8157f403acb2a3adcaead78ee3f381b8a77124a25787fd30c7a13cedb26"
+    },
+    {
+      "source": "framework/drawable/ic_wifi_signal_0.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_wifi_signal_0.xml",
+      "sha256": "566e0292bd012356168073221045dc631335786d5c15c544e104581198089d24",
+      "output": "pixel-suite/res/drawable/rtile_ic_wifi_signal_0.xml",
+      "output_sha256": "9ed3e950c9ec7a7d907a03573ba583ad8f25616eeb76bdbc9ab65f92120d3d78"
+    },
+    {
+      "source": "framework/drawable/ic_wifi_signal_1.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_wifi_signal_1.xml",
+      "sha256": "9a0bb1b8d8cd24018b03abed6906c7ac0c8734505ba588d5dc7dc17a36beb2f3",
+      "output": "pixel-suite/res/drawable/rtile_ic_wifi_signal_1.xml",
+      "output_sha256": "1e02467a09c4863edded35d4991b2115405d80b6bc54e7d94f97e3055e43af4c"
+    },
+    {
+      "source": "framework/drawable/ic_wifi_signal_2.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_wifi_signal_2.xml",
+      "sha256": "2fc0d9bf0031908cd69793c23de904b3400d5d8be0f89c2903529814082757f5",
+      "output": "pixel-suite/res/drawable/rtile_ic_wifi_signal_2.xml",
+      "output_sha256": "3cb1f8e21ceaad30b5a4803b9835c66e3812fadefffff29d160ac0897906e2ae"
+    },
+    {
+      "source": "framework/drawable/ic_wifi_signal_3.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_wifi_signal_3.xml",
+      "sha256": "9a0188f1c556f4806ca4ad79c2dfc7a82f788ab16705bcb442a0353c2a6ac3a2",
+      "output": "pixel-suite/res/drawable/rtile_ic_wifi_signal_3.xml",
+      "output_sha256": "66562cf5858cc23d309120b107aa4b37debef37411a8f65b0b3e8c492af54060"
+    },
+    {
+      "source": "framework/drawable/ic_wifi_signal_4.xml",
+      "original": "pixel-suite/legacy-tile-icons/originals/framework/ic_wifi_signal_4.xml",
+      "sha256": "f114265ebf484b543fff9e1d3a1d5c30936ac6742192866f49630a220d26e497",
+      "output": "pixel-suite/res/drawable/rtile_ic_wifi_signal_4.xml",
+      "output_sha256": "7c09ad7237cd3eec67a1a22a5ca21badd41e1e2922393ce7afdbf87bc319dcdd"
+    }
+  ]
+}

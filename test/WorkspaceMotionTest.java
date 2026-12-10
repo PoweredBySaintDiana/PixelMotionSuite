@@ -23,6 +23,20 @@ public final class WorkspaceMotionTest {
     private static ValueAnimator first() { return (ValueAnimator) AnimatorSet.latest.children.get(0); }
 
     public static void main(String[] args) throws Exception {
+        for (float density : new float[]{1f, 2f, 3f, 4f}) {
+            for (int minimum : new int[]{0, 12, 15, 22, 60}) {
+                near(WorkspaceSink.baseDistance(0f, density, minimum), minimum * density);
+                float previous = -1;
+                for (float speed : new float[]{0f, 1f, 3f, 6f, 12f, 22f, 40f}) {
+                    float travel = WorkspaceSink.baseDistance(speed, density, minimum);
+                    check(travel > previous);
+                    near(WorkspaceSink.baseDistance(-speed, density, minimum), travel);
+                    // Changing the minimum preserves exactly the velocity contribution.
+                    near(travel - WorkspaceSink.baseDistance(speed, density, 12), (minimum - 12) * density);
+                    previous = travel;
+                }
+            }
+        }
         for(float density:new float[]{1f,2f,3f,4f}){
             float last=0;
             for(float speed:new float[]{0f,1f,3f,6f,12f,22f}){
@@ -130,16 +144,48 @@ public final class WorkspaceMotionTest {
         near(view.y, 47f);
         check(clips[0] == 0);
 
-        // A rapid close during the launch rise must retain the current pose and velocity.
+        // A rapid close retains the pose and supplements the launch's velocity
+        // when the new return needs more travel than the interrupted lift.
         motion.animate(context, Arrays.asList(view), Arrays.asList(90f), Arrays.asList(0L), true, acquire, release);
         first().sample(70);
         before = view.y;
         motion.returnToHome(context, Arrays.asList(view), Arrays.asList(130f), Arrays.asList(0L), acquire, release);
         near(view.y, before);
         check(first().velocity < -1f);
+        float peak = 0;
+        for (int ms = 0; ms <= 450; ms++) {
+            first().sample(ms);
+            peak = Math.max(peak, 47f - view.y);
+        }
+        check(peak >= 129.95f && peak <= 130.05f);
         AnimatorSet.latest.end();
         near(view.y, 47f);
         check(clips[0] == 0);
+
+        // Closing quickly must honor the selected strength even if the launch
+        // spring has not ended. No pose jump, delayed reset or accumulated drift.
+        for (int releaseAt : new int[]{30, 70, 350, 500}) {
+            float previousPeak = 0;
+            for (float distance : new float[]{130f, 220f, 320f}) {
+                motion.animate(context, Arrays.asList(view), Arrays.asList(90f), Arrays.asList(0L), true, acquire, release);
+                first().sample(releaseAt);
+                before = view.y;
+                motion.returnToHome(context, Arrays.asList(view), Arrays.asList(distance), Arrays.asList(0L), acquire, release);
+                near(view.y, before);
+                peak = 0;
+                for (int ms = 0; ms <= 450; ms++) {
+                    first().sample(ms);
+                    peak = Math.max(peak, 47f - view.y);
+                }
+                check(peak >= distance - .05f && peak <= distance + .05f);
+                check(peak > previousPeak);
+                previousPeak = peak;
+                check(clips[0] == 1);
+                AnimatorSet.latest.end();
+                near(view.y, 47f);
+                check(clips[0] == 0 && !motion.raised());
+            }
+        }
 
         // Rapid successive reversals must never accumulate offsets or leave child rows shifted.
         for (int i = 0; i < 60; i++) {
@@ -174,6 +220,30 @@ public final class WorkspaceMotionTest {
         near(page.y,pageBefore);near(dock.y,dockBefore);near(row.y,rowBefore);
         AnimatorSet.latest.end();near(page.y,0);near(dock.y,0);near(row.y,0);
         check(clips[0]==0 && !motion.raised());
+        // Paging takes ownership immediately in every phase of the back-return
+        // sink, including before delayed Dock/row animators begin. Clear only
+        // module offsets and leave the most recent native translation intact.
+        for(long phase:new long[]{0,35,100,180,320}){
+            page.setTranslationY(17f);dock.setTranslationY(31f);row.setTranslationY(9f);
+            motion.returnToHome(context,Arrays.asList(page,dock,row),Arrays.asList(70f,110f,24f),
+                    Arrays.asList(0L,15L,35L),acquire,release);
+            AnimatorSet cancelled=AnimatorSet.latest;
+            for(android.animation.Animator animator:cancelled.children)((ValueAnimator)animator).sample(phase);
+            page.setTranslationY(43f);dock.setTranslationY(54f);row.setTranslationY(16f);
+            check(motion.active()&&clips[0]==1);
+            motion.clear();near(page.y,43f);near(dock.y,54f);near(row.y,16f);
+            check(!motion.active()&&!motion.raised()&&clips[0]==0);
+            // A cancelled spring's completion must not start another settle,
+            // reset native placement, or reapply a clipping lease.
+            for(android.animation.Animator animator:cancelled.children)
+                for(android.animation.AnimatorListenerAdapter callback:animator.listeners)callback.onAnimationEnd(animator);
+            for(android.animation.AnimatorListenerAdapter callback:cancelled.listeners)callback.onAnimationEnd(cancelled);
+            near(page.y,43f);near(dock.y,54f);near(row.y,16f);check(clips[0]==0);
+            motion.clear();check(AnimatorSet.latest==cancelled&&clips[0]==0);
+            page.setTranslationY(61f);near(page.y,61f);
+            motion.returnToHome(context,Arrays.asList(page),Arrays.asList(50f),Arrays.asList(0L),acquire,release);
+            near(page.y,11f);AnimatorSet.latest.end();near(page.y,61f);check(clips[0]==0);
+        }
         System.out.println("PASS: " + checks + " workspace interruption, native layout, page replacement and cleanup assertions");
     }
 }

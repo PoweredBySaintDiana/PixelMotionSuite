@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Shared by the forthcoming original-layout shade adapter. -->
+    <dimen name="classic_surface_corner_radius">8dp</dimen>
+    <color name="classic_google_blue">#ff1a73e8</color>
+    <color name="classic_shade_background">#ffffffff</color>
+    <color name="classic_shade_foreground">#ff202124</color>
+    <color name="classic_shade_secondary">#ff5f6368</color>
+    <color name="classic_tile_inactive">#fff1f3f4</color>
+</resources>

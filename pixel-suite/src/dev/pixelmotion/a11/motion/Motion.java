@@ -66,6 +66,7 @@ public final class Motion implements IXposedHookLoadPackage {
         if (!PKG.equals(pkg.packageName) || !PKG.equals(pkg.processName) || Build.VERSION.SDK_INT != 37) return;
         if (!FeatureConfig.enabled(FeatureConfig.MOTION_ICON, true)
                 && !FeatureConfig.enabled(FeatureConfig.MOTION_CONTENT_SCALE, true)
+                && !FeatureConfig.enabled(FeatureConfig.MOTION_WALLPAPER, true)
                 && !FeatureConfig.enabled(FeatureConfig.MOTION_WORKSPACE, true)
                 && !FeatureConfig.enabled(FeatureConfig.MOTION_PAGE, true)) return;
         Class<?> app = load("com.android.launcher3.LauncherApplication", pkg.classLoader);
@@ -85,6 +86,10 @@ public final class Motion implements IXposedHookLoadPackage {
     }
 
     private static void install(ClassLoader loader) throws Throwable {
+        try { WallpaperZoom.install(loader); }
+        catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            log("A11 wallpaper zoom unavailable: " + error);
+        }
         // Independent of the general icon-motion switch; this hook only changes
         // the opening properties, never the shared live-tile/return surfaces.
         try { OpeningContent.install(loader); }
@@ -358,6 +363,12 @@ public final class Motion implements IXposedHookLoadPackage {
         }
         if (workspaceMotion) try { installBackHomeSink(loader, launcher, workspace, hotseat, deviceProfile); }
         catch (Throwable error) { log("A11 back-home sink unavailable: " + error); }
+        try {
+            WorkspacePageInterruption.install(loader,
+                    owner -> interruptWorkspaceForPage(owner, (ViewGroup) hotseat.get(owner)));
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError error) {
+            log("Workspace paging interruption unavailable: " + error);
+        }
         if (workspaceMotion) try {
             XposedBridge.hookMethod(method(launcher, "onDestroy"), new XC_MethodHook() {
                 @Override protected void beforeHookedMethod(MethodHookParam p) {
@@ -739,8 +750,9 @@ public final class Motion implements IXposedHookLoadPackage {
             // Some launcher builds keep the search bar inside the workspace.
         }
         float density = workspace.getResources().getDisplayMetrics().density;
-        float factor = .2f + .9f * Math.abs(velocity) / 22f;
-        float offset = 60f * density * factor;
+        // Configure only the return's base travel; retain the gesture contribution.
+        float offset = WorkspaceSink.baseDistance(velocity, density,
+                rising ? 12 : FeatureConfig.workspaceMinDp());
         WorkspaceMotion motion = WORKSPACE_MOTIONS.get(owner);
         if (motion == null) {
             motion = new WorkspaceMotion(loader);
@@ -801,6 +813,14 @@ public final class Motion implements IXposedHookLoadPackage {
         catch (ReflectiveOperationException error) {
             motion.clear();
             log("Workspace interruption settle unavailable: " + error);
+        }
+    }
+
+    static void interruptWorkspaceForPage(Object owner, View dock) throws ReflectiveOperationException {
+        try { HomeInterruption.finishForPage(owner, dock); }
+        finally {
+            WorkspaceMotion motion = WORKSPACE_MOTIONS.get(owner);
+            if (motion != null) motion.interruptExcept(dock);
         }
     }
 
@@ -1039,8 +1059,8 @@ public final class Motion implements IXposedHookLoadPackage {
         }
     }
 
-    private static boolean isInside(View view, ViewGroup ancestor) {
-        for (ViewParent parent = view.getParent(); parent instanceof View;
+    static boolean isInside(View view, View ancestor) {
+        for (ViewParent parent = view != null ? view.getParent() : null; parent instanceof View;
                 parent = parent.getParent()) {
             if (parent == ancestor) return true;
         }

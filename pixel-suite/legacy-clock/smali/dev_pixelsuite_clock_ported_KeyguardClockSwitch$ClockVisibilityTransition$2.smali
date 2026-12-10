@@ -1,0 +1,69 @@
+.class Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;
+.super Landroid/transition/TransitionListenerAdapter;
+.source "KeyguardClockSwitch.java"
+
+
+# annotations
+.annotation system Ldalvik/annotation/EnclosingMethod;
+    value = Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition;->createAnimator(Landroid/view/View;FIIFF)Landroid/animation/Animator;
+.end annotation
+
+.annotation system Ldalvik/annotation/InnerClass;
+    accessFlags = 0x0
+    name = null
+.end annotation
+
+
+# instance fields
+.field final synthetic this$1:Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition;
+
+.field final synthetic val$endVisibility:I
+
+.field final synthetic val$view:Landroid/view/View;
+
+
+# direct methods
+.method constructor <init>(Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition;Landroid/view/View;I)V
+    .locals 0
+
+    .line 641
+    iput-object p1, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->this$1:Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition;
+
+    iput-object p2, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$view:Landroid/view/View;
+
+    iput p3, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$endVisibility:I
+
+    invoke-direct {p0}, Landroid/transition/TransitionListenerAdapter;-><init>()V
+
+    return-void
+.end method
+
+
+# virtual methods
+.method public onTransitionEnd(Landroid/transition/Transition;)V
+    .locals 2
+
+    .line 644
+    iget-object v0, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$view:Landroid/view/View;
+
+    iget v1, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$endVisibility:I
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setVisibility(I)V
+
+    .line 645
+    iget-object v0, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$view:Landroid/view/View;
+
+    const/high16 v1, 0x3f800000    # 1.0f
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleX(F)V
+
+    .line 646
+    iget-object v0, p0, Ldev/pixelsuite/clock/ported/KeyguardClockSwitch$ClockVisibilityTransition$2;->val$view:Landroid/view/View;
+
+    invoke-virtual {v0, v1}, Landroid/view/View;->setScaleY(F)V
+
+    .line 647
+    invoke-virtual {p1, p0}, Landroid/transition/Transition;->removeListener(Landroid/transition/Transition$TransitionListener;)Landroid/transition/Transition;
+
+    return-void
+.end method

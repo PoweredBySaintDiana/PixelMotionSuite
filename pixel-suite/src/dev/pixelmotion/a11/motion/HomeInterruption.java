@@ -12,6 +12,8 @@ import java.util.WeakHashMap;
 /** Lets desktop touches proceed while a closing icon finishes its native spring. */
 final class HomeInterruption {
     private static final WeakHashMap<View, Boolean> CONTINUING = new WeakHashMap<>();
+    private static Method finishIcon;
+    private static Field iconOwner, originalIcon;
 
     static void install(ClassLoader loader) throws ReflectiveOperationException {
         Class<?> floating = Motion.load("com.android.launcher3.views.FloatingIconView", loader);
@@ -29,6 +31,7 @@ final class HomeInterruption {
         Field opening = Motion.field(floating, "mIsOpening");
         Field end = Motion.field(floating, "mEndRunnable");
         Field owner = Motion.field(floating, "mLauncher");
+        Field original = Motion.field(floating, "mOriginalIcon");
         Field stateManager = Motion.field(launcher, "mStateManager");
         Field managerState = Motion.field(stateManager.getType(), "mState");
         Field transitionOwner = Motion.field(transition, "mLauncher");
@@ -64,14 +67,26 @@ final class HomeInterruption {
         XposedBridge.hookMethod(Motion.method(floating, "recycle"), new XC_MethodHook() {
             @Override protected void beforeHookedMethod(MethodHookParam p) { CONTINUING.remove(p.thisObject); }
         });
+        finishIcon=finish;iconOwner=owner;originalIcon=original;
         Motion.log("Home touch continuation ready");
     }
 
+    static void finishForPage(Object launcher, View dock) throws ReflectiveOperationException {
+        if (finishIcon != null) finishContinuing(finishIcon, iconOwner, launcher, dock);
+    }
+
     private static void finishContinuing(Method finish, Field owner, Object launcher) throws ReflectiveOperationException {
+        finishContinuing(finish, owner, launcher, null);
+    }
+
+    private static void finishContinuing(Method finish, Field owner, Object launcher, View preservedDock)
+            throws ReflectiveOperationException {
         for (View view : new ArrayList<>(CONTINUING.keySet())) {
             if (view == null || owner.get(view) != launcher) continue;
+            if (preservedDock != null && Motion.isInside((View) originalIcon.get(view), preservedDock)) continue;
             CONTINUING.remove(view);
             finish.invoke(view);
         }
     }
+
 }

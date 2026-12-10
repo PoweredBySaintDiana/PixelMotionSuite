@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="classic_google_blue">#ff8ab4f8</color>
+    <color name="classic_shade_background">#ff121212</color>
+    <color name="classic_shade_foreground">#ffe8eaed</color>
+    <color name="classic_shade_secondary">#ffbdc1c6</color>
+    <color name="classic_tile_inactive">#ff303134</color>
+</resources>

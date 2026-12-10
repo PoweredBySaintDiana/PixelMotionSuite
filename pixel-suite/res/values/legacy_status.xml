@@ -1,0 +1,47 @@
+<resources>
+<color name="qframework_white">#ffffffff</color>
+    
+<dimen name="qstatus_signal_icon_size">15.0dp</dimen>
+    
+<dimen name="qstatus_status_bar_horizontal_padding">2.5dp</dimen>
+    
+<integer-array name="qstatus_batterymeter_color_levels">
+        <item>15</item>
+        <item>100</item>
+    </integer-array>
+    
+<array name="qstatus_batterymeter_color_values">
+        <item>?android:colorError</item>
+        <item>@android:color/white</item>
+    </array>
+    
+<color name="qstatus_dark_mode_icon_color_single_tone">#99000000</color>
+    
+<color name="qstatus_light_mode_icon_color_single_tone">#ffffff</color>
+    
+<string name="qframework_config_batterymeterBoltPath">M5,17.5 V12 H3 L7,4.5 V10 h2 L5,17.5 z</string>
+    
+<string name="qframework_config_batterymeterPerimeterPath">M3.5,2 v0 H1.33 C0.6,2 0,2.6 0,3.33 V13v5.67 C0,19.4 0.6,20 1.33,20 h9.33 C11.4,20 12,19.4 12,18.67 V13V3.33 C12,2.6 11.4,2 10.67,2 H8.5 V0 H3.5 z M2,18v-7V4h8v9v5H2L2,18z</string>
+    
+<string name="qframework_config_batterymeterErrorPerimeterPath">@string/qframework_config_batterymeterPerimeterPath</string>
+    
+<string name="qframework_config_batterymeterFillMask">M2,18 v-14 h8 v14 z</string>
+    
+<string name="qframework_config_batterymeterPowersavePath">M9,10l-2,0l0,-2l-2,0l0,2l-2,0l0,2l2,0l0,2l2,0l0,-2l2,0z</string>
+    
+<bool name="qframework_config_batterymeterDualTone">false</bool>
+    
+<integer name="qframework_config_criticalBatteryWarningLevel">5</integer>
+    
+<string name="qframework_config_signalXPath" translatable="false">
+        M22,16.41L20.59,15l-2.09,2.09L16.41,15L15,16.41l2.09,2.09L15,20.59L16.41,22l2.09-2.08L20.59,22L22,20.59l-2.08-2.09   L22,16.41z
+    </string>
+    
+    
+<item name="qframework_config_signalCutoutWidthFraction" format="float" type="dimen">11</item>
+    
+<item name="qframework_config_signalCutoutHeightFraction" format="float" type="dimen">11</item>
+
+    
+    
+</resources>

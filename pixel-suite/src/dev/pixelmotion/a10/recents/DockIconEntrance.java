@@ -124,11 +124,9 @@ final class DockIconEntrance {
             // Landscape's card clock can finish before ACTION_UP. Keep the
             // emerged icons just outside their landing positions until release.
             if (reserveLanding && !released) offset = Math.max(offset, distance * .9f * progress * progress);
-            icon.setTranslationX(pose.x + edge.outwardX * offset);
-            icon.setTranslationY(pose.y + edge.outwardY * offset);
-            icon.setScaleX(pose.scaleX * scale);
-            icon.setScaleY(pose.scaleY * scale);
-            icon.setAlpha(pose.alpha * Math.min(1f, t / .24f));
+            write(icon, pose.x + edge.outwardX * offset,
+                    pose.y + edge.outwardY * offset, pose.scaleX * scale,
+                    pose.scaleY * scale, pose.alpha * Math.min(1f, t / .24f));
         }
     }
 
@@ -187,23 +185,24 @@ final class DockIconEntrance {
             boolean advance = elapsed != lastElapsed[0];
             for (int i = 0; i < count; i++) {
                 View icon = icons[i];
+                Pose base = bases[i];
                 if (advance) {
                     float t = Math.max(0f, Math.min(1f, (elapsed - order[i] * stagger) / FLIGHT_MS));
-                    Pose base = bases[i], start = starts[i];
+                    Pose start = starts[i];
                     float arrive = smooth(Math.min(1f, t / .65f));
                     float rebound = smooth(Math.max(0f, (t - .65f) / .35f));
                     float beyond = overshoot[i] * (arrive - rebound);
                     frameX[i] = base.x + sourceX[i] * (1f - arrive) - edge.outwardX * beyond;
                     frameY[i] = base.y + sourceY[i] * (1f - arrive) - edge.outwardY * beyond;
                     float fade = t * t * (3f - 2f * t);
-                    icon.setScaleX(start.scaleX + (base.scaleX - start.scaleX) * fade);
-                    icon.setScaleY(start.scaleY + (base.scaleY - start.scaleY) * fade);
-                    icon.setAlpha(start.alpha + (base.alpha - start.alpha) * fade);
+                    setAppearance(icon, start.scaleX + (base.scaleX - start.scaleX) * fade,
+                            start.scaleY + (base.scaleY - start.scaleY) * fade,
+                            start.alpha + (base.alpha - start.alpha) * fade);
                 }
                 // The parent can update several times during this animation
                 // sample. Only compensate it then, without resampling all art.
-                icon.setTranslationX(frameX[i] - edge.outwardX * parentOffset);
-                icon.setTranslationY(frameY[i] - edge.outwardY * parentOffset);
+                setPosition(icon, frameX[i] - edge.outwardX * parentOffset,
+                        frameY[i] - edge.outwardY * parentOffset);
             }
             lastElapsed[0] = elapsed;
         };
@@ -250,8 +249,23 @@ final class DockIconEntrance {
             scaleX = icon.getScaleX(); scaleY = icon.getScaleY(); alpha = icon.getAlpha();
         }
         void restore(View icon) {
-            icon.setTranslationX(x); icon.setTranslationY(y);
-            icon.setScaleX(scaleX); icon.setScaleY(scaleY); icon.setAlpha(alpha);
+            write(icon, x, y, scaleX, scaleY, alpha);
         }
+    }
+
+    private static void write(View icon, float x, float y, float scaleX, float scaleY, float alpha) {
+        setPosition(icon, x, y);
+        setAppearance(icon, scaleX, scaleY, alpha);
+    }
+
+    private static void setPosition(View icon, float x, float y) {
+        if (icon.getTranslationX() != x) icon.setTranslationX(x);
+        if (icon.getTranslationY() != y) icon.setTranslationY(y);
+    }
+
+    private static void setAppearance(View icon, float scaleX, float scaleY, float alpha) {
+        if (icon.getScaleX() != scaleX) icon.setScaleX(scaleX);
+        if (icon.getScaleY() != scaleY) icon.setScaleY(scaleY);
+        if (icon.getAlpha() != alpha) icon.setAlpha(alpha);
     }
 }

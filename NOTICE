@@ -3,6 +3,64 @@ Pixel Motion Suite
 Original project code is licensed under the Apache License, Version 2.0.
 The following third-party works retain their respective licenses.
 
+Android 11 Launcher3 wallpaper depth animation (adaptation)
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+The opening wallpaper animator adapts the 450 ms ObjectAnimator/default curve
+in the user-provided Android 11 Launcher's AppLaunchAnimationRunner. Android 17
+integration and cancellation handling are separate compatibility code; original
+Launcher APK files are not bundled.
+Source: https://android.googlesource.com/platform/packages/apps/Launcher3/+/android11-release/
+License: LICENSE
+
+PixelNetworkTile 1.1.0 and GoogleLocationGuard 1.1.0 integration
+Copyright 2026 PoweredBySaintDiana. Apache License, Version 2.0.
+Network tile and cellular-only Google positioning code were merged from the
+user's local projects. The existing suite Xposed entry supplies their hooks;
+GoogleLocationGuard's separate libxposed API and KernelSU marker are not bundled.
+Google Play services binaries, diagnostic location data and signing keys are
+not included. Google positioning hooks are restricted to explicitly verified builds.
+
+Android 10 SystemUI NavigationBarEdgePanel and AndroidX animation/collection classes
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+Extracted from the user-provided Android 10 SystemUI APK; only class namespaces
+and external API/resource/service references are relocated. The original arrow
+drawing, touch calculations, spring implementation and constants are retained.
+Sources: https://android.googlesource.com/platform/frameworks/base/+/android10-release/packages/SystemUI/
+         https://android.googlesource.com/platform/frameworks/support/
+Provenance and per-class hashes: pixel-suite/legacy-back/provenance.json
+License: LICENSE
+
+Android 10 SystemUI / SettingsLib status icon artwork, SignalDrawable,
+ThemedBatteryDrawable, CastDrawable, and AndroidX PathParser
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+Extracted from the user-provided Android 10 SystemUI APK, with framework resources
+from Android API 29 and AOSP android10-release. Only namespaces and external
+API/resource references are relocated; original paths and drawing code are retained.
+Sources: https://android.googlesource.com/platform/frameworks/base/+/android10-release/
+         https://android.googlesource.com/platform/frameworks/support/
+Provenance and hashes: pixel-suite/legacy-status/provenance.json
+License: LICENSE
+
+Android 10 SystemUI KeyguardClockSwitch, ClockVisibilityTransition and time layout
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+Extracted from the user-provided Android 10 SystemUI APK. Class namespaces and
+external resource/service references are adapted; original clock switch and
+transition instructions are retained. Android 17 owns the surrounding lockscreen
+and burn-in-aware layout. No Google or other proprietary font file is bundled.
+Source: https://android.googlesource.com/platform/frameworks/base/+/android10-release/packages/SystemUI/
+Provenance and hashes: pixel-suite/legacy-clock/provenance.json
+License: LICENSE
+
+Android 10 SystemUI CornerHandleView and ScreenDecorations handle animation methods
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+Extracted from the user-provided Android 10 SystemUI APK. Original corner path,
+stroke and four-stage appear animation instructions are retained; namespaces and
+external ABI references are adapted. Android 17 lockscreen visibility/lifecycle
+integration is new; assistant gesture handling and learning policy are not bundled.
+Source: https://android.googlesource.com/platform/frameworks/base/+/android10-release/packages/SystemUI/
+Provenance and hashes: pixel-suite/legacy-assist/provenance.json
+License: LICENSE
+
 NativeComplements (runtime integration)
 Source: https://github.com/AIXINJUELUOAI/NativeComplements
 Reference revision: e66b1a50e81ef42568ce64fe909108301dd26d8f (Apache-2.0).
@@ -28,3 +86,9 @@ Material Icons font distributed with MDUI
 Google. Distributed with a Creative Commons Attribution 4.0 International notice.
 Source: https://github.com/google/material-design-icons
 License: pixel-suite/assets/icons/material-icons/LICENSE.txt
+Android 11 quick settings icon artwork
+Copyright (C) The Android Open Source Project. Apache License, Version 2.0.
+35 vectors from the user-provided SystemUI and framework-res APKs; original
+paths, viewports, dimensions and alpha are preserved. Source hashes and allowed
+tint substitutions: pixel-suite/legacy-tile-icons/provenance.json.
+

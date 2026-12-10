@@ -51,11 +51,26 @@ public final class DockRevealTest {
         if(RecentsDockHost.active!=null)DockRevealTail.cancel(RecentsDockHost.active);
         RecentsDockHost.active=null;Handler handler=new Handler();observe(handler);return handler;
     }
-    private static void progress(Handler handler,float shift){handler.shift=shift;handler.mCurrentDisplacement=1000*shift;RecentsDockHost.onProgress(handler,handler.mRecentsView,shift,false);}
+    private static void progress(Handler handler,float shift){
+        handler.shift=shift;handler.mCurrentDisplacement=1000*shift;
+        RecentsDockHost.onProgress(handler,handler.mRecentsView,shift,false);
+        RecentsDockHost.onAppFingerProgress(handler);
+    }
     private static void release(Handler handler){RecentsDockHost.onAppFingerReleaseStart(handler);RecentsDockHost.onAppFingerReleased(handler);}
     private static ValueAnimator latest(){return ValueAnimator.starts.get(ValueAnimator.starts.size()-1);}
 
     public static void main(String[] args)throws Exception {
+        Handler gesture=fresh();
+        int obtains=RecentsDockHost.obtains;
+        progress(gesture,.3f);
+        RecentsDockHost.Panel held=RecentsDockHost.active;
+        check(held.progressWrites==1,"intent callback and its raw displacement share a single write");
+        for(int i=0;i<30;i++)progress(gesture,.3f+i*.01f);
+        check(RecentsDockHost.obtains==obtains+1,"held portrait updates never re-obtain the panel");
+        check(held.progressWrites==30,"one write per changed held displacement");
+        progress(gesture,gesture.shift);
+        check(held.progressWrites==30,"a repeated sample does not update the panel");
+
         ValueAnimator physical=ValueAnimator.ofFloat(0,1);Object spring=spring(physical);
         float stock=remaining(spring,.4f),peak=-(float)Math.exp(-.8*Math.PI/.6),nativeEnd=nativeRemaining(spring,1);
         check(stock<.1f,"native spring completes nine tenths during the first 180ms of a 450ms clock");

@@ -70,6 +70,40 @@ public final class HomeInterruptionTest {
         XposedBridge.fire(launcher, "onStateSetStart", new Class<?>[]{BaseState.class}, LauncherState.OVERVIEW);
         check(icon.finishes == 1);
 
+        // Horizontal paging remains NORMAL: it must explicitly release closing
+        // icon ownership, without changing simple touches or native page state.
+        launcher.mStateManager.mState=LauncherState.NORMAL;
+        com.android.launcher3.Workspace workspace=new com.android.launcher3.Workspace(launcher);workspace.focus=true;
+        int[] handoffs={0};
+        WorkspacePageInterruption.install(HomeInterruptionTest.class.getClassLoader(),activity->{check(activity==launcher);handoffs[0]++;HomeInterruption.finishForPage(activity,launcher.mHotseat);});
+        FloatingIconView pageIcon=new FloatingIconView();pageIcon.mLauncher=launcher;ListenerView pageListener=listener(pageIcon);
+        check(Boolean.FALSE.equals(touch(pageListener,0))&&pageIcon.finishes==0);
+        FloatingIconView dockIcon=new FloatingIconView();dockIcon.mLauncher=launcher;
+        dockIcon.mOriginalIcon=new android.view.View();dockIcon.mOriginalIcon.parent=launcher.mHotseat;
+        check(Boolean.FALSE.equals(touch(listener(dockIcon),0)));
+        XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);
+        check(handoffs[0]==0&&pageIcon.finishes==0); // no accepted drag
+        workspace.mIsBeingDragged=true;workspace.scroll=83;
+        int nativeCalls=workspace.calls;
+        XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);
+        check(handoffs[0]==1&&pageIcon.finishes==1&&workspace.calls==nativeCalls+1&&workspace.scroll==83);
+        check(dockIcon.finishes==0);
+        check(workspace.transitions==1); // native transition already active
+        XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);
+        check(handoffs[0]==2&&pageIcon.finishes==1); // repeated callbacks cannot finish twice
+        FloatingIconView otherIcon=new FloatingIconView();otherIcon.mLauncher=new Launcher();touch(listener(otherIcon),0);
+        XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(otherIcon.finishes==0);
+        int count=handoffs[0];workspace.focus=false;XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(handoffs[0]==count);
+        workspace.focus=true;launcher.mStateManager.mState=LauncherState.OVERVIEW;XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(handoffs[0]==count);
+        launcher.mStateManager.mState=LauncherState.BACKGROUND_APP;XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(handoffs[0]==count);
+        launcher.mStateManager.mState=LauncherState.NORMAL;Motion.ui=false;XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(handoffs[0]==count);Motion.ui=true;
+        com.android.launcher3.PagedView recents=new com.android.launcher3.PagedView();recents.focus=true;recents.mIsBeingDragged=true;
+        XposedBridge.fire(recents,"pageBeginTransition",new Class<?>[0]);check(handoffs[0]==count);
+        FloatingIconView openingIcon=new FloatingIconView();openingIcon.mLauncher=launcher;openingIcon.mIsOpening=true;
+        check(touch(listener(openingIcon),0)==null);XposedBridge.fire(workspace,"pageBeginTransition",new Class<?>[0]);check(openingIcon.finishes==0);
+        XposedBridge.fire(launcher,"onStateSetStart",new Class<?>[]{BaseState.class},LauncherState.OVERVIEW);
+        check(dockIcon.finishes==1);
+
         RevealScaleCleanup.install(HomeInterruptionTest.class.getClassLoader());
         launcher.mStateManager.mState = LauncherState.NORMAL;
         ScalingWorkspaceRevealAnim first = new ScalingWorkspaceRevealAnim();

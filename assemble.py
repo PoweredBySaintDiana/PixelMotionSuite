@@ -25,6 +25,24 @@ with tempfile.TemporaryDirectory() as directory:
         for file in sorted((classes / 'dev').rglob('*.class')):
             jar.write(file, file.relative_to(classes))
     subprocess.run([java, '-cp', tools / 'r8.jar', 'com.android.tools.r8.D8', '--release', '--min-api', '28', '--lib', tools / 'platform-35/android.jar', '--classpath', classes, '--output', dex, program], check=True)
+    legacy = project / 'legacy-back/smali'
+    if legacy.is_dir():
+        subprocess.run([java, '-jar', tools / 'ecj.jar', '-8', '-proc:none', '-nowarn', '-cp', tools / 'apktool.jar',
+                        '-d', tmp, project.parent / 'tools/BuildLegacyBack.java'], check=True)
+        subprocess.run([java, '-cp', str(tmp) + ';' + str(tools / 'apktool.jar'), 'BuildLegacyBack',
+                        legacy, dex / 'classes2.dex'], check=True)
+    status = project / 'legacy-status/smali'
+    if status.is_dir():
+        subprocess.run([java, '-cp', str(tmp) + ';' + str(tools / 'apktool.jar'), 'BuildLegacyBack',
+                        status, dex / 'classes3.dex'], check=True)
+    clock = project / 'legacy-clock/smali'
+    if clock.is_dir():
+        subprocess.run([java, '-cp', str(tmp) + ';' + str(tools / 'apktool.jar'), 'BuildLegacyBack',
+                        clock, dex / 'classes4.dex'], check=True)
+    assist = project / 'legacy-assist/smali'
+    if assist.is_dir():
+        subprocess.run([java, '-cp', str(tmp) + ';' + str(tools / 'apktool.jar'), 'BuildLegacyBack',
+                        assist, dex / 'classes5.dex'], check=True)
     resources = tmp / 'resources.apk'
     compiled = tmp / 'res.zip'
     aapt = tools / 'aapt2.exe'
@@ -34,3 +52,11 @@ with tempfile.TemporaryDirectory() as directory:
         for entry in packaged.infolist():
             apk.writestr(entry, packaged.read(entry))
         apk.write(dex / 'classes.dex', 'classes.dex', compress_type=zipfile.ZIP_STORED)
+        if (dex / 'classes2.dex').exists():
+            apk.write(dex / 'classes2.dex', 'classes2.dex', compress_type=zipfile.ZIP_STORED)
+        if (dex / 'classes3.dex').exists():
+            apk.write(dex / 'classes3.dex', 'classes3.dex', compress_type=zipfile.ZIP_STORED)
+        if (dex / 'classes4.dex').exists():
+            apk.write(dex / 'classes4.dex', 'classes4.dex', compress_type=zipfile.ZIP_STORED)
+        if (dex / 'classes5.dex').exists():
+            apk.write(dex / 'classes5.dex', 'classes5.dex', compress_type=zipfile.ZIP_STORED)
